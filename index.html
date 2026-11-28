@@ -2,7 +2,8 @@
 <html lang="th">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f6f9">
   <title>โปรแกรมวิเคราะห์หุ้นและประเมินมูลค่าพื้นฐาน</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +17,7 @@
       --border-strong: #cbd5e1;
       --ink: #0f172a;
       --ink-secondary: #334155;
-      --muted: #475569;
+      --muted: #64748b;
       --brand: #0284c7;
       --brand-hover: #0369a1;
       --brand-soft: #e0f2fe;
@@ -30,17 +31,26 @@
       --negative: #dc2626;
       --negative-bg: #fef2f2;
       --negative-border: #fecaca;
-      --radius-sm: 10px;
-      --radius: 14px;
+      --radius-sm: 8px;
+      --radius: 12px;
       --radius-lg: 16px;
       --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
       --space-1: 4px;
       --space-2: 8px;
       --space-3: 12px;
       --space-4: 16px;
-      --space-5: 20px;
       --space-6: 24px;
       --space-8: 32px;
+      --fs-2xs: 10px;
+      --fs-xs: 11px;
+      --fs-sm: 12px;
+      --fs-md: 13px;
+      --fs-base: 14px;
+      /* ขนาดตัวอักษรในกราฟ SVG (หน่วย viewBox จึงต้องใหญ่กว่าบนจอที่ถูกย่อ) */
+      --svg-fs-axis: 10px;
+      --svg-fs-val: 11px;
+      --svg-fs-val-sm: 10px;
+      --svg-fs-msg: 12px;
       --font: "IBM Plex Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
@@ -50,86 +60,101 @@
     }
 
     html {
-      font-size: 16px;
       -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
     }
+
+    /* กันเนื้อหาดันความกว้างของ grid/flex จนหน้าเว็บกว้างเกินจอ */
+    .workspace-grid > *,
+    .container > *,
+    .card,
+    .form-grid > *,
+    .form-field {
+      min-width: 0;
+    }
+    img, svg, canvas { max-width: 100%; }
+    input, select, textarea, button { max-width: 100%; }
+    input[type="text"], input[type="url"], input[type="search"], select {
+      width: 100%;
+      min-width: 0;
+    }
+    .symbol-search-group input { flex: 1 1 auto; width: auto; min-width: 0; }
 
     body {
       margin: 0;
       font-family: var(--font);
-      font-size: 1rem;
       color: var(--ink);
       background: var(--bg);
-      line-height: 1.65;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
     }
 
-    /* Header */
     .app-header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: var(--space-4) var(--space-4);
+      padding: var(--space-4) var(--space-6);
     }
 
     .header-inner {
-      max-width: 1240px;
+      max-width: 1200px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: var(--space-3);
+      gap: var(--space-4);
     }
 
     .brand-group {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       gap: var(--space-3);
     }
 
     .brand-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
       background: var(--brand);
       color: var(--brand-ink);
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      margin-top: 2px;
     }
 
     .page-title {
       margin: 0;
-      font-size: clamp(1.15rem, 2.5vw, 1.375rem);
+      font-size: 20px;
       font-weight: 700;
       letter-spacing: -0.01em;
-      line-height: 1.35;
     }
 
     .page-subtitle {
-      margin: 4px 0 0;
-      font-size: 0.9375rem;
+      margin: 2px 0 0;
+      font-size: var(--fs-md);
       color: var(--muted);
-      line-height: 1.5;
     }
 
-    /* Main Container & Grid */
     .container {
-      max-width: 1240px;
+      max-width: 1200px;
       margin: 0 auto;
-      padding: var(--space-4);
+      padding: var(--space-6);
       display: flex;
       flex-direction: column;
-      gap: var(--space-5);
+      gap: var(--space-6);
     }
 
     .workspace-grid {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: var(--space-5);
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-6);
       align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: 420px minmax(0, 1fr);
+      }
     }
 
     .card {
@@ -137,45 +162,32 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      padding: var(--space-5);
-      min-width: 0;
+      padding: var(--space-6);
     }
 
     .section-title {
-      margin: 0 0 4px;
-      font-size: clamp(1.15rem, 2vw, 1.25rem);
-      font-weight: 700;
+      margin: 0 0 var(--space-1);
+      font-size: 17px;
+      font-weight: 600;
       color: var(--ink);
-      line-height: 1.4;
     }
 
     .section-desc {
       margin: 0 0 var(--space-4);
-      font-size: 0.95rem;
+      font-size: var(--fs-md);
       color: var(--muted);
-      line-height: 1.55;
     }
 
-    .chart-title {
-      margin: 0 0 var(--space-2);
-      font-size: 1.0625rem;
-      font-weight: 700;
-      color: var(--ink);
-      line-height: 1.45;
-    }
-
-    /* Form Layout */
     .form-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: 1fr 1fr;
       gap: var(--space-4);
     }
 
     .form-field {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      min-width: 0;
+      gap: 6px;
     }
 
     .form-field.full {
@@ -183,18 +195,16 @@
     }
 
     label {
-      font-size: 0.95rem;
-      font-weight: 600;
+      font-size: var(--fs-md);
+      font-weight: 500;
       color: var(--ink-secondary);
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
     }
 
     .unit-hint {
-      font-size: 0.875rem;
+      font-size: var(--fs-sm);
       color: var(--muted);
       font-weight: 400;
     }
@@ -202,19 +212,19 @@
     .online-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.8125rem;
+      gap: 5px;
+      font-size: var(--fs-xs);
       color: var(--positive);
       background: var(--positive-bg);
-      padding: 4px 10px;
+      padding: 2px 8px;
       border-radius: 99px;
       border: 1px solid var(--positive-border);
       font-weight: 600;
     }
 
     .online-badge .dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       background: var(--positive);
       border-radius: 50%;
       display: inline-block;
@@ -227,21 +237,115 @@
       100% { transform: scale(0.9); opacity: 0.7; }
     }
 
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
     .symbol-search-group {
       display: flex;
       gap: var(--space-2);
-      align-items: stretch;
     }
 
-    /* 16px prevents iOS Safari auto-zoom and ensures crisp mobile legibility */
+    .btn-accent-glow {
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid rgba(2, 132, 199, 0.2);
+      white-space: nowrap;
+      padding: 9px 14px;
+    }
+
+    .btn-accent-glow:hover {
+      background: var(--brand);
+      color: var(--brand-ink);
+    }
+
+
+    .db-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: var(--space-2);
+    }
+    .db-count {
+      font-size: var(--fs-sm);
+      color: var(--muted);
+      margin-right: auto;
+    }
+    .btn.btn-sm {
+      padding: 5px 10px;
+      font-size: var(--fs-sm);
+      line-height: 1.4;
+    }
+    .db-note {
+      margin: 6px 0 0;
+      font-size: var(--fs-sm);
+      color: var(--muted);
+      min-height: 0;
+    }
+    .db-note:empty { display: none; }
+    .db-note.warn { color: var(--warning); }
+    .db-note.ok { color: var(--positive); }
+    .price-settings {
+      margin-top: var(--space-2);
+      font-size: var(--fs-sm);
+      color: var(--ink-secondary);
+    }
+    .price-settings summary { cursor: pointer; font-weight: 600; }
+    .ps-row { display: flex; gap: 6px; margin-top: 6px; }
+    .ps-row input { flex: 1; min-width: 0; }
+    .ps-help { margin: 6px 0 0; color: var(--muted); }
+
+    .quick-tickers-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 4px;
+      background: var(--surface-subtle);
+      padding: var(--space-3);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .quick-tickers {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quick-title {
+      font-size: var(--fs-sm);
+      color: var(--ink-secondary);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .ticker-chip {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: var(--fs-xs);
+      font-family: var(--mono);
+      cursor: pointer;
+      color: var(--ink-secondary);
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .ticker-chip:hover {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
     input[type="text"],
-    input[type="number"],
-    input[type="url"] {
+    input[type="number"] {
       width: 100%;
       font-family: var(--font);
-      font-size: 1rem;
-      padding: 12px 14px;
-      min-height: 48px;
+      font-size: var(--fs-base);
+      padding: 10px 14px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong);
       background: var(--surface);
@@ -259,11 +363,37 @@
       box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
     }
 
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      min-width: 140px;
+      accent-color: var(--brand);
+      cursor: pointer;
+      height: 38px;
+    }
+
+    .slider-num {
+      width: 84px !important;
+      text-align: right;
+    }
+
+    .form-actions {
+      margin-top: var(--space-6);
+      display: flex;
+      gap: var(--space-3);
+    }
+
     .btn {
       font-family: var(--font);
-      font-size: 1rem;
+      font-size: var(--fs-base);
       font-weight: 600;
-      padding: 12px 18px;
+      padding: 11px 18px;
       border-radius: var(--radius-sm);
       border: 1px solid transparent;
       cursor: pointer;
@@ -272,7 +402,7 @@
       justify-content: center;
       gap: 8px;
       transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
-      min-height: 48px;
+      min-height: 44px;
       touch-action: manipulation;
     }
 
@@ -306,242 +436,70 @@
       color: var(--ink);
     }
 
-    .btn-accent-glow {
-      background: var(--brand-soft);
-      color: var(--brand);
-      border: 1px solid rgba(2, 132, 199, 0.25);
-      white-space: nowrap;
-      padding: 12px 18px;
-      flex-shrink: 0;
-    }
-
-    .btn-accent-glow:hover {
-      background: var(--brand);
-      color: var(--brand-ink);
-    }
-
-    .btn.btn-sm {
-      padding: 8px 12px;
-      font-size: 0.9rem;
-      min-height: 42px;
-      line-height: 1.4;
-    }
-
     .btn-danger-ghost {
-      background: var(--negative-bg);
+      background: transparent;
       color: var(--negative);
-      border: 1px solid var(--negative-border);
-      padding: 8px 14px;
-      min-height: 40px;
-      font-size: 0.9rem;
-      font-weight: 600;
+      padding: 6px 10px;
+      font-size: var(--fs-md);
+      font-weight: 500;
     }
 
     .btn-danger-ghost:hover {
-      background: #fee2e2;
-    }
-
-    /* Database Toolbar & Proxy Settings */
-    .db-toolbar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: var(--space-2);
-    }
-
-    .db-count {
-      grid-column: 1 / -1;
-      font-size: 0.875rem;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    .db-note {
-      margin: 6px 0 0;
-      font-size: 0.9rem;
-      color: var(--muted);
-      line-height: 1.55;
-    }
-
-    .db-note:empty {
-      display: none;
-    }
-
-    .db-note.warn {
-      color: var(--warning);
-    }
-
-    .db-note.ok {
-      color: var(--positive);
-    }
-
-    .price-settings {
-      margin-top: var(--space-2);
-      font-size: 0.925rem;
-      color: var(--ink-secondary);
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 10px 14px;
-    }
-
-    .price-settings summary {
-      cursor: pointer;
-      font-weight: 600;
-      padding: 4px 0;
-      font-size: 0.95rem;
-    }
-
-    .ps-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .ps-row input {
-      flex: 1 1 100%;
-      min-width: 0;
-    }
-
-    .ps-row .btn {
-      flex: 1 1 calc(50% - 4px);
-    }
-
-    .ps-help {
-      margin: 8px 0 2px;
-      font-size: 0.875rem;
-      color: var(--muted);
-      line-height: 1.6;
-    }
-
-    /* Quick Tickers */
-    .quick-tickers-group {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 6px;
-      background: var(--surface-subtle);
-      padding: var(--space-4);
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-    }
-
-    .quick-tickers {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .quick-title {
-      font-size: 0.925rem;
-      color: var(--ink-secondary);
-      font-weight: 600;
-    }
-
-    .ticker-chip {
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      padding: 8px 12px;
-      min-height: 40px;
-      display: inline-flex;
-      align-items: center;
-      border-radius: 8px;
-      font-size: 0.875rem;
-      font-family: var(--mono);
-      font-weight: 500;
-      cursor: pointer;
-      color: var(--ink-secondary);
-      transition: all 0.15s ease;
-      touch-action: manipulation;
-    }
-
-    .ticker-chip:hover,
-    .ticker-chip:active {
-      background: var(--brand-soft);
-      border-color: var(--brand);
-      color: var(--brand);
-    }
-
-    /* Sliders */
-    .slider-row {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-    }
-
-    input[type="range"] {
-      flex: 1;
-      min-width: 120px;
-      accent-color: var(--brand);
-      cursor: pointer;
-      height: 44px;
-    }
-
-    .slider-num {
-      width: 100px !important;
-      flex-shrink: 0;
-      text-align: right;
-    }
-
-    .form-actions {
-      margin-top: var(--space-6);
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-3);
+      background: var(--negative-bg);
     }
 
     .error-msg {
       margin-top: var(--space-3);
-      font-size: 0.95rem;
+      font-size: var(--fs-md);
       color: var(--negative);
       background: var(--negative-bg);
       border: 1px solid var(--negative-border);
-      padding: 12px 14px;
+      padding: 8px 12px;
       border-radius: var(--radius-sm);
       display: none;
     }
 
-    /* Tabs Navigation - Grid on Mobile/Tablet so all tabs are immediately visible & readable */
+    /* Tabs Navigation */
     .tabs-nav {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      background: var(--surface-subtle);
-      padding: 6px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      margin-bottom: var(--space-2);
+      display: flex;
+      border-bottom: 2px solid var(--border);
+      gap: var(--space-2);
+      margin-bottom: var(--space-4);
+      overflow-x: auto;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
     }
 
     .tab-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 8px;
-      padding: 12px 10px;
+      background: none;
+      border: none;
+      padding: 12px 16px;
       font-family: var(--font);
-      font-size: 0.9375rem;
+      font-size: var(--fs-base);
       font-weight: 600;
-      line-height: 1.35;
-      color: var(--ink-secondary);
+      color: var(--muted);
       cursor: pointer;
-      text-align: center;
-      transition: all 0.18s ease;
-      min-height: 48px;
-      touch-action: manipulation;
+      position: relative;
+      transition: color 0.2s ease;
+      min-height: 44px;
     }
 
     .tab-btn:hover {
       color: var(--ink);
-      background: rgba(255, 255, 255, 0.6);
     }
 
     .tab-btn.active {
-      background: var(--surface);
       color: var(--brand);
-      border-color: var(--border);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--brand);
     }
 
     .tab-content {
@@ -551,23 +509,23 @@
     .tab-content.active {
       display: flex;
       flex-direction: column;
-      gap: var(--space-5);
+      gap: var(--space-6);
     }
 
     /* Results Panel */
     .results-stack {
       display: flex;
       flex-direction: column;
-      gap: var(--space-5);
+      gap: var(--space-6);
     }
 
     .valuation-banner {
       display: flex;
-      flex-direction: column;
-      align-items: flex-start;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      gap: var(--space-3);
-      padding: var(--space-5);
+      gap: var(--space-4);
+      padding: var(--space-4) var(--space-6);
       border-radius: var(--radius);
       background: var(--surface-subtle);
       border: 1px solid var(--border);
@@ -580,30 +538,28 @@
     }
 
     .valuation-label {
-      font-size: 0.95rem;
+      font-size: var(--fs-md);
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .valuation-value {
       font-family: var(--mono);
-      font-size: clamp(1.75rem, 5vw, 2.125rem);
+      font-size: 28px;
       font-weight: 700;
       color: var(--ink);
-      line-height: 1.2;
     }
 
     .status-pill {
       display: inline-flex;
       align-items: center;
-      padding: 8px 14px;
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.925rem;
+      font-size: var(--fs-md);
       font-weight: 600;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
-      line-height: 1.4;
     }
 
     .status-pill.undervalued {
@@ -626,8 +582,8 @@
 
     .metrics-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-3);
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: var(--space-4);
     }
 
     .metric-box {
@@ -637,347 +593,282 @@
       background: var(--surface);
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      min-width: 0;
+      gap: 4px;
     }
 
     .metric-title {
-      font-size: 0.9rem;
-      color: var(--ink-secondary);
-      font-weight: 600;
-      line-height: 1.4;
+      font-size: var(--fs-sm);
+      color: var(--muted);
+      font-weight: 500;
     }
 
     .metric-num {
       font-family: var(--mono);
-      font-size: clamp(1.2rem, 3.8vw, 1.4rem);
-      font-weight: 700;
+      font-size: 20px;
+      font-weight: 600;
       color: var(--ink);
-      word-break: break-word;
     }
 
     .metric-sub {
-      font-size: 0.85rem;
+      font-size: var(--fs-sm);
       color: var(--muted);
-      line-height: 1.4;
     }
 
-    /* Chart Controls & Comparison Bars */
+    /* Chart Customization Styles */
     .chart-header-custom {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       flex-wrap: wrap;
       gap: var(--space-3);
       margin-bottom: var(--space-4);
     }
-
     .chart-header-custom .chart-title {
       margin: 0;
     }
-
     .chart-controls {
       display: flex;
       gap: var(--space-3);
       align-items: center;
       flex-wrap: wrap;
-      width: 100%;
     }
-
     .control-group {
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex: 1 1 160px;
+      gap: 6px;
     }
-
     .control-label {
-      font-size: 0.9rem;
-      color: var(--ink-secondary);
-      font-weight: 600;
+      font-size: var(--fs-sm);
+      color: var(--muted);
+      font-weight: 500;
       white-space: nowrap;
     }
-
     .select-custom {
       font-family: var(--font);
-      font-size: 1rem;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
+      font-size: var(--fs-sm);
+      padding: 6px 12px;
+      border-radius: 6px;
       border: 1px solid var(--border-strong);
       background: var(--surface);
       color: var(--ink);
       cursor: pointer;
       font-weight: 500;
-      min-height: 44px;
-      width: 100%;
+      min-height: 38px;
     }
-
     .select-custom:focus {
       outline: none;
       border-color: var(--brand);
     }
 
-    /* Comparison Bars - Mobile First Stacked Rows */
+    /* Vertical Chart Styles */
     .bar-group {
       display: flex;
       flex-direction: column;
+      gap: var(--space-3);
+    }
+    .bar-group.vertical {
+      flex-direction: row;
+      justify-content: space-around;
+      align-items: flex-end;
+      height: 180px;
+      padding: var(--space-3) 0;
+      border-bottom: 2px solid var(--border);
       gap: var(--space-4);
     }
-
     .bar-row {
       display: grid;
-      grid-template-columns: 1fr auto;
-      grid-template-areas:
-        "label amount"
-        "track track";
+      grid-template-columns: 130px 1fr 90px;
       align-items: center;
-      gap: 8px;
-      font-size: 0.95rem;
+      gap: var(--space-3);
+      font-size: var(--fs-md);
     }
-
-    .bar-label {
-      grid-area: label;
-      font-weight: 600;
-      color: var(--ink-secondary);
+    .bar-group.vertical .bar-row {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 1fr auto;
+      height: 100%;
+      width: 120px;
+      text-align: center;
+      justify-items: center;
+      gap: var(--space-2);
     }
-
     .bar-track {
-      grid-area: track;
-      height: 16px;
+      height: 12px;
       background: var(--surface-subtle);
       border: 1px solid var(--border);
       border-radius: 999px;
       overflow: hidden;
     }
-
+    .bar-group.vertical .bar-track {
+      width: 28px;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      border-radius: var(--radius-sm);
+    }
     .bar-fill {
       height: 100%;
       width: 0%;
       border-radius: 999px;
-      transition: width 0.25s ease, height 0.25s ease, background-color 0.2s ease;
+      transition: width 0.25s ease;
     }
-
     .bar-fill.market {
       background: #475569;
     }
-
     .bar-fill.intrinsic {
       background: var(--brand);
     }
-
-    .bar-amount {
-      grid-area: amount;
-      font-family: var(--mono);
-      font-size: 1rem;
-      text-align: right;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    /* Vertical Bar Mode */
-    .bar-group.vertical {
-      flex-direction: row;
-      justify-content: space-around;
-      align-items: flex-end;
-      height: 210px;
-      padding: var(--space-3) 0;
-      border-bottom: 2px solid var(--border);
-      gap: var(--space-4);
-    }
-
-    .bar-group.vertical .bar-row {
-      display: flex;
-      flex-direction: column-reverse;
-      justify-content: flex-start;
-      align-items: center;
-      height: 100%;
-      width: 130px;
-      text-align: center;
-      gap: 8px;
-    }
-
-    .bar-group.vertical .bar-track {
-      width: 36px;
-      flex: 1;
-      height: auto;
-      display: flex;
-      align-items: flex-end;
-      border-radius: var(--radius-sm);
-    }
-
     .bar-group.vertical .bar-fill {
       width: 100%;
       height: 0%;
+      transition: height 0.25s ease;
       border-radius: var(--radius-sm);
     }
-
+    .bar-amount {
+      font-family: var(--mono);
+      text-align: right;
+      font-weight: 600;
+    }
     .bar-group.vertical .bar-amount {
       text-align: center;
     }
 
     .formula-note {
-      margin-top: var(--space-2);
-      padding: var(--space-4);
+      margin-top: var(--space-4);
+      padding: var(--space-3) var(--space-4);
       border-radius: var(--radius-sm);
       background: var(--surface-subtle);
       border: 1px solid var(--border);
-      font-size: 0.925rem;
+      font-size: var(--fs-sm);
       color: var(--muted);
-      line-height: 1.65;
     }
 
-    /* Insights Panel */
+    /* Insights Panel Styles */
     .insights-section {
       border-top: 1px solid var(--border);
       padding-top: var(--space-4);
-      margin-top: var(--space-2);
+      margin-top: var(--space-4);
     }
-
     .insights-box {
       background: var(--surface-subtle);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: var(--space-4);
     }
-
     .verdict-highlight {
-      font-size: 1rem;
-      font-weight: 700;
+      font-size: var(--fs-base);
+      font-weight: 600;
       display: flex;
-      align-items: flex-start;
-      gap: 10px;
+      align-items: center;
+      gap: var(--space-2);
       margin-bottom: var(--space-3);
-      padding-bottom: var(--space-3);
+      padding-bottom: var(--space-2);
       border-bottom: 1px dashed var(--border-strong);
-      line-height: 1.5;
     }
-
     .verdict-dot {
-      width: 10px;
-      height: 10px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: var(--muted);
       display: inline-block;
-      flex-shrink: 0;
-      margin-top: 7px;
     }
-
     .verdict-dot.undervalued { background: var(--positive); }
     .verdict-dot.fair { background: var(--warning); }
     .verdict-dot.overvalued { background: var(--negative); }
-
+    
     .insights-list {
       margin: 0;
-      padding-left: var(--space-5);
-      font-size: 0.95rem;
+      padding-left: var(--space-4);
+      font-size: var(--fs-md);
       color: var(--ink-secondary);
       display: flex;
       flex-direction: column;
-      gap: var(--space-3);
+      gap: var(--space-2);
     }
-
     .insights-list li {
-      line-height: 1.7;
+      line-height: 1.6;
     }
-
     .insight-bullet-tag {
-      font-weight: 700;
+      font-weight: 600;
       margin-right: 4px;
     }
-
     .insight-bullet-tag.positive-tag { color: var(--positive); }
     .insight-bullet-tag.warning-tag { color: var(--warning); }
     .insight-bullet-tag.neutral-tag { color: var(--brand); }
 
-    /* Historical & Trajectory Charts */
+    /* Historical Price Chart Styles */
     .historical-chart-container {
       background: var(--surface-subtle);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: var(--space-4) var(--space-3);
-      margin-top: var(--space-2);
+      padding: var(--space-4);
+      margin-top: var(--space-3);
     }
-
-    #historySvg,
-    #trajectorySvg {
+    #historySvg {
       width: 100%;
       height: auto;
-      display: block;
       overflow: visible;
     }
-
     .chart-grid-line {
       stroke: var(--border);
       stroke-width: 1;
       stroke-dasharray: 4 4;
     }
-
     .chart-line {
       fill: none;
       stroke: var(--brand);
       stroke-width: 3;
       stroke-linecap: round;
       stroke-linejoin: round;
-      transition: all 0.4s ease;
+      transition: all 0.5s ease;
     }
-
     .chart-dot {
       fill: var(--surface);
       stroke: var(--brand);
       stroke-width: 3;
       cursor: pointer;
+      transition: transform 0.2s, r 0.2s;
     }
-
+    .chart-dot:hover {
+      transform: scale(1.3);
+      fill: var(--brand);
+    }
     .chart-text {
+      font-size: var(--svg-fs-axis);
       font-family: var(--mono);
       fill: var(--muted);
       text-anchor: middle;
     }
-
     .chart-dot-val {
+      font-size: var(--svg-fs-val);
       font-family: var(--mono);
       fill: var(--ink);
-      font-weight: 700;
+      font-weight: 600;
       text-anchor: middle;
     }
-
+    .chart-legend > span {
+      flex: 1 1 0;
+      min-width: 0;
+      text-align: center;
+      line-height: 1.3;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .chart-legend small {
+      display: block;
+      white-space: nowrap;
+      font-size: var(--fs-2xs);
+      font-weight: 400;
+      opacity: 0.85;
+    }
     .chart-legend {
       display: flex;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 10px var(--space-2) 0;
-      font-size: 0.85rem;
-      color: var(--ink-secondary);
-      font-weight: 600;
+      padding: 6px 0 0;
+      font-size: var(--fs-xs);
+      color: var(--muted);
+      font-weight: 500;
       border-top: 1px dashed var(--border);
       margin-top: var(--space-2);
-    }
-
-    /* Subheading banners for Projections */
-    .projection-heading {
-      font-size: 1.025rem;
-      font-weight: 700;
-      padding-bottom: 8px;
-      margin: 0 0 var(--space-3);
-      line-height: 1.45;
-    }
-
-    .projection-heading.year-3 {
-      color: var(--brand);
-      border-bottom: 2px solid var(--brand-soft);
-    }
-
-    .projection-heading.year-5 {
-      color: var(--warning);
-      border-bottom: 2px solid var(--warning-border);
-      margin-top: var(--space-3);
-    }
-
-    .dca-controls-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: var(--space-4);
     }
 
     /* Guide Tab Styles */
@@ -986,46 +877,37 @@
       flex-direction: column;
       gap: var(--space-4);
     }
-
     .guide-category {
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: var(--space-5);
+      padding: var(--space-4);
       background: var(--surface);
     }
-
     .guide-category-title {
-      font-size: 1.0625rem;
+      font-size: 15px;
       font-weight: 700;
       color: var(--brand);
-      margin: 0 0 var(--space-3);
+      margin: 0 0 var(--space-2);
       display: flex;
       align-items: center;
-      gap: 8px;
-      line-height: 1.4;
+      gap: 6px;
     }
-
     .guide-item {
-      margin-bottom: var(--space-4);
+      margin-bottom: var(--space-3);
     }
-
     .guide-item:last-child {
       margin-bottom: 0;
     }
-
     .guide-item-title {
-      font-size: 0.975rem;
-      font-weight: 700;
+      font-size: var(--fs-md);
+      font-weight: 600;
       color: var(--ink);
-      margin: 0 0 4px;
-      line-height: 1.5;
+      margin: 0 0 2px;
     }
-
     .guide-item-desc {
-      font-size: 0.925rem;
-      color: var(--ink-secondary);
+      font-size: var(--fs-sm);
+      color: var(--muted);
       margin: 0;
-      line-height: 1.65;
     }
 
     /* Watchlist / Comparison Table */
@@ -1039,11 +921,11 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.95rem;
+      font-size: var(--fs-base);
     }
 
     th, td {
-      padding: 14px 16px;
+      padding: 12px 14px;
       text-align: left;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
@@ -1052,8 +934,8 @@
     th {
       background: var(--surface-subtle);
       color: var(--ink-secondary);
-      font-weight: 700;
-      font-size: 0.9rem;
+      font-weight: 600;
+      font-size: var(--fs-md);
     }
 
     td.num, th.num {
@@ -1071,7 +953,6 @@
 
     .symbol-cell {
       font-weight: 700;
-      font-size: 1.05rem;
       color: var(--brand);
       cursor: pointer;
     }
@@ -1087,57 +968,53 @@
     }
 
     .empty-state-title {
-      font-size: 1.05rem;
-      font-weight: 700;
+      font-size: 15px;
+      font-weight: 600;
       color: var(--ink-secondary);
-      margin: 0 0 6px;
+      margin: 0 0 4px;
     }
 
     .empty-state-desc {
-      font-size: 0.95rem;
+      font-size: var(--fs-md);
       margin: 0;
-      line-height: 1.6;
     }
 
-    /* Toast Notification - Mobile First Full-Width Bottom */
+    /* Toast Notification */
     .toast-card {
       position: fixed;
-      bottom: var(--space-4);
-      left: var(--space-4);
-      right: var(--space-4);
+      bottom: var(--space-6);
+      right: var(--space-6);
       background: var(--surface);
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
-      box-shadow: 0 12px 24px -4px rgba(15, 23, 42, 0.14);
-      padding: var(--space-4);
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+      padding: var(--space-3) var(--space-4);
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       gap: var(--space-3);
-      transform: translateY(120%);
+      transform: translateY(100px);
       opacity: 0;
-      pointer-events: none;
       transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
       z-index: 1000;
+      max-width: 320px;
     }
 
     .toast-card.show {
       transform: translateY(0);
       opacity: 1;
-      pointer-events: auto;
     }
 
     .toast-icon {
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background: var(--positive-bg);
       color: var(--positive);
       display: grid;
       place-items: center;
-      font-weight: 700;
-      font-size: 0.9rem;
+      font-weight: bold;
+      font-size: var(--fs-sm);
       flex-shrink: 0;
-      margin-top: 2px;
     }
 
     .toast-icon.error {
@@ -1148,197 +1025,132 @@
     .toast-content {
       display: flex;
       flex-direction: column;
-      gap: 2px;
     }
 
     .toast-title {
-      font-size: 0.95rem;
-      font-weight: 700;
+      font-size: var(--fs-md);
+      font-weight: 600;
       color: var(--ink);
     }
 
     .toast-message {
-      font-size: 0.9rem;
-      color: var(--ink-secondary);
-      line-height: 1.5;
+      font-size: var(--fs-sm);
+      color: var(--muted);
     }
 
-    /* Extra Small Phones (< 400px): 1-column metric cards & tabs if needed */
-    @media (max-width: 390px) {
-      .metrics-grid {
-        grid-template-columns: 1fr;
-      }
-      .tabs-nav {
-        grid-template-columns: 1fr;
-      }
-      .db-toolbar {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* Mobile Comparison Table -> Easy-to-read Stacked Cards (< 700px) */
-    @media (max-width: 699px) {
-      .table-wrapper {
-        border: none;
-        overflow-x: visible;
-      }
-      .table-wrapper thead {
-        display: none;
-      }
-      .table-wrapper table,
-      .table-wrapper tbody {
-        display: block;
-        width: 100%;
-      }
-      .table-wrapper tbody {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-3);
-      }
-      .table-wrapper tr {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px 14px;
-        border: 1px solid var(--border);
-        border-radius: var(--radius-sm);
-        padding: var(--space-4);
-        background: var(--surface);
-      }
-      .table-wrapper td {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        padding: 0;
-        border-bottom: none;
-        white-space: normal;
-        text-align: left !important;
-      }
-      .table-wrapper td::before {
-        content: attr(data-label);
-        font-family: var(--font);
-        font-size: 0.825rem;
-        font-weight: 600;
-        color: var(--muted);
-      }
-      .table-wrapper td.symbol-cell {
-        grid-column: 1 / 2;
-        font-size: 1.2rem;
-        justify-content: center;
-      }
-      .table-wrapper td.action-cell {
-        grid-column: 2 / 3;
-        align-items: flex-end;
-        justify-content: center;
-      }
-      .table-wrapper td.action-cell::before {
-        display: none;
-      }
-      .table-wrapper td.status-cell {
-        grid-column: 1 / -1;
-        padding-top: 6px;
-        border-top: 1px dashed var(--border);
-      }
-    }
-
-    /* Tablet Portrait & Up (>= 640px) */
-    @media (min-width: 640px) {
-      .app-header {
-        padding: var(--space-4) var(--space-6);
-      }
+    /* Mobile/Tablet Screen Enhancements */
+    @media (max-width: 768px) {
       .container {
-        padding: var(--space-6);
-        gap: var(--space-6);
-      }
-      .card {
-        padding: var(--space-6);
-      }
-      .form-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-      .form-actions {
-        flex-direction: row;
-      }
-      .db-toolbar {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px;
-      }
-      .db-count {
-        flex: 1 1 100%;
-        margin-bottom: 2px;
-      }
-      .ps-row {
-        flex-wrap: nowrap;
-      }
-      .ps-row input {
-        flex: 1 1 auto;
-      }
-      .ps-row .btn {
-        flex: 0 0 auto;
-      }
-      .valuation-banner {
-        flex-direction: row;
-        align-items: center;
-      }
-      .metrics-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding: var(--space-3);
         gap: var(--space-4);
       }
-      .dca-controls-grid {
-        grid-template-columns: 1.3fr 1fr;
+      .card {
+        padding: var(--space-4);
       }
-      .chart-controls {
-        width: auto;
+      .form-grid {
+        grid-template-columns: 1fr;
       }
-      .control-group {
-        flex: 0 1 auto;
-      }
-      .select-custom {
-        width: auto;
-      }
-      .bar-row {
-        grid-template-columns: 165px 1fr 105px;
-        grid-template-areas: "label track amount";
+      .valuation-banner {
+        flex-direction: column;
+        align-items: flex-start;
         gap: var(--space-3);
       }
-      .toast-card {
-        left: auto;
-        right: var(--space-6);
-        bottom: var(--space-6);
-        max-width: 380px;
+      .status-pill {
+        align-self: flex-start;
+      }
+      .bar-row {
+        grid-template-columns: 100px 1fr 70px;
       }
     }
 
-    /* Tablet Landscape (>= 820px) */
-    @media (min-width: 820px) {
-      .tabs-nav {
-        grid-template-columns: repeat(4, 1fr);
+
+    /* ===== Responsive: แท็บเล็ต (<= 900px) ===== */
+    @media (max-width: 900px), (pointer: coarse) and (max-width: 1280px) {
+      :root {
+        --fs-2xs: 12px;
+        --fs-xs: 13px;
+        --fs-sm: 13px;
+        --fs-md: 14px;
+        --fs-base: 15px;
+        --svg-fs-axis: 13px;
+        --svg-fs-val: 14px;
+        --svg-fs-val-sm: 13px;
+        --svg-fs-msg: 15px;
       }
+      .app-header { padding: var(--space-3) var(--space-4); }
     }
 
-    /* Desktop Split Workspace (>= 1040px) */
-    @media (min-width: 1040px) {
-      .workspace-grid {
-        grid-template-columns: 440px minmax(0, 1fr);
-        gap: var(--space-6);
+    /* ===== Responsive: มือถือ (<= 600px) ===== */
+    @media (max-width: 600px) {
+      :root {
+        --fs-2xs: 12px;
+        --fs-xs: 13px;
+        --fs-sm: 14px;
+        --fs-md: 15px;
+        --fs-base: 16px;
+        --svg-fs-axis: 19px;
+        --svg-fs-val: 20px;
+        --svg-fs-val-sm: 19px;
+        --svg-fs-msg: 20px;
       }
+      .container { padding: var(--space-2); gap: var(--space-3); }
+      .card { padding: var(--space-3); border-radius: var(--radius); }
     }
 
-    /* Print Stylesheets */
+    /* ฟอร์มใช้ 2 คอลัมน์ได้ตั้งแต่แท็บเล็ตลงมา จนถึงจอ 560px */
+    @media (min-width: 561px) and (max-width: 768px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* ป้องกัน iOS ซูมหน้าอัตโนมัติเมื่อแตะช่องกรอก (ต้อง >= 16px) */
+    @media (max-width: 900px), (pointer: coarse) and (max-width: 1280px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+
+    /* ปุ่ม/ลิงก์ที่แตะด้วยนิ้ว: ขนาดอย่างน้อย ~44px */
+    @media (pointer: coarse) {
+      .btn, .tab-btn, select { min-height: 44px; }
+      .ticker-chip, .chip { min-height: 40px; display: inline-flex; align-items: center; }
+      .btn.btn-sm { min-height: 40px; padding: 8px 12px; }
+      input[type="range"] { min-height: 32px; }
+    }
+
+    /* จอที่มีรอยบาก / แถบขอบ (เช่น iPhone แนวนอน) */
+    body {
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* ตารางกว้าง: เลื่อนซ้าย-ขวาในกรอบของตัวเอง ไม่ดันทั้งหน้า และตรึงคอลัมน์ชื่อหุ้นไว้ */
+    .table-wrapper { -webkit-overflow-scrolling: touch; max-width: 100%; }
+    @media (max-width: 900px) {
+      .table-wrapper th:first-child,
+      .table-wrapper td:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        background: var(--surface);
+        box-shadow: 1px 0 0 var(--border);
+      }
+      .table-wrapper th:first-child { background: var(--surface-subtle); z-index: 2; }
+      th, td { padding: 12px 12px; }
+    }
+
+    /* Print Stylesheets - Professional Clean Executive Report Styling */
     @media print {
       body {
         background: #ffffff !important;
         color: #0f172a !important;
         font-size: 12px;
       }
-      .app-header,
-      .tabs-nav,
-      .chart-controls,
-      .form-actions,
-      #stock-form,
-      .online-badge,
-      .quick-tickers-group,
+      .app-header, 
+      .tabs-nav, 
+      .chart-controls, 
+      .form-actions, 
+      #stock-form, 
+      .online-badge, 
+      .quick-tickers-group, 
       .db-toolbar,
       .price-settings,
       .db-note,
@@ -1386,13 +1198,13 @@
       }
     }
   </style>
-</head>
+<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
 <body>
   <header class="app-header">
     <div class="header-inner">
       <div class="brand-group">
         <div class="brand-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="20" x2="18" y2="10"></line>
             <line x1="12" y1="20" x2="12" y2="4"></line>
             <line x1="6" y1="20" x2="6" y2="14"></line>
@@ -1421,10 +1233,10 @@
                 <span class="online-badge"><span class="dot"></span> <span id="dbStatusBadge">คลังข้อมูลในเครื่อง</span></span>
               </label>
               <div class="symbol-search-group">
-                <input type="text" id="symbolInput" list="symbolList" placeholder="พิมพ์ชื่อย่อหุ้น เช่น PTT, AAPL" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false">
+                <input type="text" id="symbolInput" list="symbolList" placeholder="พิมพ์ชื่อย่อหุ้น แล้วกด Enter หรือปุ่มค้นหา" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false">
                 <datalist id="symbolList"></datalist>
                 <button type="button" id="fetchPriceBtn" class="btn btn-accent-glow" title="ค้นหาหุ้นจากคลังข้อมูล">
-                  <svg class="globe-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <svg class="globe-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <line x1="2" y1="12" x2="22" y2="12"></line>
                     <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
@@ -1434,7 +1246,7 @@
               </div>
               <div class="db-toolbar" id="dbToolbar">
                 <span class="db-count" id="dbCount">คลังข้อมูล: —</span>
-                <button type="button" class="btn btn-secondary btn-sm" id="refreshFundBtn" title="ดึง EPS / BVPS / DPS ล่าสุดจาก Finnhub มาทับค่าในฟอร์ม (ไม่ใช้แคช)">🔄 อัปเดตงบ API</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="refreshFundBtn" title="ดึง EPS / BVPS / DPS ล่าสุดจาก Finnhub มาทับค่าในฟอร์ม (ไม่ใช้แคช)">🔄 อัปเดตงบจาก API</button>
                 <button type="button" class="btn btn-secondary btn-sm" id="saveDbBtn" title="บันทึกค่า EPS / BVPS / DPS ที่กรอกอยู่ลงคลังของคุณ">💾 บันทึกลงคลัง</button>
                 <button type="button" class="btn btn-secondary btn-sm" id="exportDbBtn" title="สำรองคลังข้อมูลของคุณเป็นไฟล์ JSON">⬇ ส่งออก</button>
                 <button type="button" class="btn btn-secondary btn-sm" id="importDbBtn" title="นำเข้าคลังข้อมูลจากไฟล์ JSON หรือ CSV">⬆ นำเข้า</button>
@@ -1446,30 +1258,30 @@
               <details class="price-settings" id="priceSettings">
                 <summary>⚙ ตั้งค่าแหล่งราคาสด (Proxy)</summary>
                 <div class="ps-row">
-                  <input type="url" id="proxyUrlInput" placeholder="วาง URL ของ Cloudflare Worker ที่นี่" autocomplete="off" spellcheck="false">
+                  <input type="url" id="proxyUrlInput" placeholder="https://stock-proxy.ชื่อคุณ.workers.dev" autocomplete="off" spellcheck="false">
                   <button type="button" class="btn btn-secondary btn-sm" id="saveProxyBtn">บันทึก</button>
                   <button type="button" class="btn btn-secondary btn-sm" id="testProxyBtn">ทดสอบ</button>
                 </div>
-                <p class="ps-help">วาง URL ของ Worker ที่ deploy แล้ว ราคาดึงจาก Yahoo Finance (หุ้นไทยใช้ .BK อาจดีเลย์ประมาณ 15 นาที) ส่วน EPS / BVPS / DPS หุ้นสหรัฐดึงจาก Finnhub (ถ้าตั้งคีย์) หุ้นไทยดึงจาก Yahoo Finance คีย์เก็บเป็น Secret ใน Worker ไม่ต้องกรอกในแอป</p>
+                <p class="ps-help">วาง URL ของ Worker ที่ deploy แล้ว (ดูวิธีในไฟล์ worker.js) ราคาดึงจาก Yahoo Finance (หุ้นไทยใช้ .BK อาจดีเลย์ประมาณ 15 นาที) ส่วน EPS / BVPS / DPS หุ้นสหรัฐดึงจาก Finnhub (ถ้าตั้งคีย์) หุ้นไทยดึงจาก Yahoo Finance คีย์เก็บเป็น Secret ใน Worker ไม่ต้องกรอกในแอป</p>
               </details>
               <div class="quick-tickers-group">
                 <span class="quick-title">แนะนำหุ้นเด่นในประเทศ (TH):</span>
                 <div class="quick-tickers">
-                  <span class="ticker-chip" data-symbol="PTT">PTT (฿37.00)</span>
-                  <span class="ticker-chip" data-symbol="CPALL">CPALL (฿50.75)</span>
-                  <span class="ticker-chip" data-symbol="KBANK">KBANK (฿247.00)</span>
-                  <span class="ticker-chip" data-symbol="BDMS">BDMS (฿28.00)</span>
-                  <span class="ticker-chip" data-symbol="ADVANC">ADVANC (฿250.00)</span>
-                  <span class="ticker-chip" data-symbol="AOT">AOT (฿54.75)</span>
+                  <span class="ticker-chip" data-symbol="PTT">PTT</span>
+                  <span class="ticker-chip" data-symbol="CPALL">CPALL</span>
+                  <span class="ticker-chip" data-symbol="KBANK">KBANK</span>
+                  <span class="ticker-chip" data-symbol="BDMS">BDMS</span>
+                  <span class="ticker-chip" data-symbol="ADVANC">ADVANC</span>
+                  <span class="ticker-chip" data-symbol="AOT">AOT</span>
                 </div>
-
-                <span class="quick-title" style="margin-top: 6px; display: inline-block;">แนะนำหุ้นเด่นต่างประเทศ (Global):</span>
+                
+                <span class="quick-title" style="margin-top: 8px; display: inline-block;">แนะนำหุ้นเด่นต่างประเทศ (Global):</span>
                 <div class="quick-tickers">
-                  <span class="ticker-chip" data-symbol="AAPL">AAPL ($355.58)</span>
-                  <span class="ticker-chip" data-symbol="TSLA">TSLA ($383.23)</span>
-                  <span class="ticker-chip" data-symbol="MSFT">MSFT ($489.93)</span>
-                  <span class="ticker-chip" data-symbol="GOOG">GOOG ($273.10)</span>
-                  <span class="ticker-chip" data-symbol="NVDA">NVDA ($149.30)</span>
+                  <span class="ticker-chip" data-symbol="AAPL">AAPL</span>
+                  <span class="ticker-chip" data-symbol="TSLA">TSLA</span>
+                  <span class="ticker-chip" data-symbol="MSFT">MSFT</span>
+                  <span class="ticker-chip" data-symbol="GOOG">GOOG</span>
+                  <span class="ticker-chip" data-symbol="NVDA">NVDA</span>
                 </div>
               </div>
             </div>
@@ -1479,7 +1291,7 @@
                 <span>ราคาตลาดปัจจุบัน</span>
                 <span class="unit-hint">บาท/ดอลลาร์</span>
               </label>
-              <input type="number" id="priceInput" placeholder="0.00" min="0" step="0.01" inputmode="decimal">
+              <input type="number" id="priceInput" placeholder="0.00" min="0" step="0.01">
             </div>
 
             <div class="form-field">
@@ -1487,7 +1299,7 @@
                 <span>กำไรต่อหุ้น (EPS)</span>
                 <span class="unit-hint">ต่อปี</span>
               </label>
-              <input type="number" id="epsInput" placeholder="0.00" step="0.01" inputmode="decimal">
+              <input type="number" id="epsInput" placeholder="0.00" step="0.01">
             </div>
 
             <div class="form-field">
@@ -1495,7 +1307,7 @@
                 <span>มูลค่าทางบัญชี (BVPS)</span>
                 <span class="unit-hint">ต่อหุ้น</span>
               </label>
-              <input type="number" id="bvpsInput" placeholder="0.00" min="0" step="0.01" inputmode="decimal">
+              <input type="number" id="bvpsInput" placeholder="0.00" min="0" step="0.01">
             </div>
 
             <div class="form-field">
@@ -1503,7 +1315,7 @@
                 <span>เงินปันผลต่อหุ้น (DPS)</span>
                 <span class="unit-hint">ต่อปี</span>
               </label>
-              <input type="number" id="dpsInput" placeholder="0.00" min="0" step="0.01" inputmode="decimal">
+              <input type="number" id="dpsInput" placeholder="0.00" min="0" step="0.01">
             </div>
 
             <div class="form-field full">
@@ -1513,7 +1325,7 @@
               </label>
               <div class="slider-row">
                 <input type="range" id="growthSlider" min="0" max="30" step="0.5" value="5">
-                <input type="number" id="growthNumber" class="slider-num" min="0" max="100" step="0.5" value="5" inputmode="decimal">
+                <input type="number" id="growthNumber" class="slider-num" min="0" max="100" step="0.5" value="5">
               </div>
             </div>
 
@@ -1524,7 +1336,7 @@
               </label>
               <div class="slider-row">
                 <input type="range" id="discountSlider" min="3" max="20" step="0.5" value="10">
-                <input type="number" id="discountNumber" class="slider-num" min="1" max="50" step="0.5" value="10" inputmode="decimal">
+                <input type="number" id="discountNumber" class="slider-num" min="1" max="50" step="0.5" value="10">
               </div>
             </div>
           </div>
@@ -1541,17 +1353,17 @@
       <!-- Live Analysis Results with Tabbed Interface -->
       <section class="card results-stack" aria-labelledby="result-heading" id="results-panel-section">
         <div class="tabs-nav" role="tablist">
-          <button type="button" class="tab-btn active" data-tab="tab-valuation" role="tab" aria-selected="true">วิเคราะห์มูลค่า</button>
-          <button type="button" class="tab-btn" data-tab="tab-projection" role="tab" aria-selected="false">ทำนายอนาคต 3–5 ปี</button>
+          <button type="button" class="tab-btn active" data-tab="tab-valuation" role="tab" aria-selected="true">วิเคราะห์มูลค่าและคำแนะนำ</button>
+          <button type="button" class="tab-btn" data-tab="tab-projection" role="tab" aria-selected="false">ทำนายอนาคต 3 ปี / 5 ปี</button>
           <button type="button" class="tab-btn" data-tab="tab-dca" role="tab" aria-selected="false">จำลองออมหุ้น DCA</button>
-          <button type="button" class="tab-btn" data-tab="tab-guide" role="tab" aria-selected="false">แหล่งข้อมูลเชิงลึก</button>
+          <button type="button" class="tab-btn" data-tab="tab-guide" role="tab" aria-selected="false">แหล่งข้อมูลวิเคราะห์เชิงลึก</button>
         </div>
 
         <!-- TAB 1: Valuation & Insights Content -->
         <div id="tab-valuation" class="tab-content active" role="tabpanel">
           <div>
             <h2 id="result-heading" class="section-title">ผลการวิเคราะห์และประเมินมูลค่า</h2>
-            <p class="section-desc">คำนวณอัตโนมัติจากข้อมูลพื้นฐานที่กรอก</p>
+            <p class="section-desc">คำนวณอัตโนมัติจากข้อมูลที่กรอกด้านซ้าย</p>
           </div>
 
           <div class="valuation-banner">
@@ -1617,8 +1429,8 @@
                 <div class="control-group">
                   <label for="chartModeSelect" class="control-label">ทิศทาง:</label>
                   <select id="chartModeSelect" class="select-custom">
-                    <option value="horizontal">แนวนอน</option>
-                    <option value="vertical">แนวตั้ง</option>
+                    <option value="horizontal">แนวนอน (Horizontal)</option>
+                    <option value="vertical">แนวตั้ง (Vertical)</option>
                   </select>
                 </div>
               </div>
@@ -1626,14 +1438,14 @@
 
             <div id="barGroupContainer" class="bar-group">
               <div class="bar-row">
-                <span class="bar-label">ราคาตลาดปัจจุบัน</span>
+                <span>ราคาตลาดปัจจุบัน</span>
                 <div class="bar-track">
                   <div id="marketBar" class="bar-fill market"></div>
                 </div>
                 <span id="marketBarVal" class="bar-amount">—</span>
               </div>
               <div class="bar-row">
-                <span class="bar-label">ราคาเหมาะสมประเมิน</span>
+                <span>ราคาเหมาะสมประเมิน</span>
                 <div class="bar-track">
                   <div id="intrinsicBar" class="bar-fill intrinsic"></div>
                 </div>
@@ -1661,14 +1473,14 @@
 
           <!-- Dynamic Stock Analysis Summary Section -->
           <div class="insights-section" id="insightsSection">
-            <h3 class="chart-title">บทสรุปคำแนะนำการวิเคราะห์ (Analysis Insights)</h3>
+            <h3 class="chart-title" style="margin-bottom: var(--space-2)">บทสรุปคำแนะนำการวิเคราะห์ (Analysis Insights)</h3>
             <div class="insights-box">
               <div class="verdict-highlight" id="verdictHighlight">
                 <span class="verdict-dot" id="verdictDot"></span>
                 <span id="verdictText">กรุณากรอกข้อมูลเพื่อคำนวณและประเมินเชิงรุก</span>
               </div>
               <ul class="insights-list" id="insightsList">
-                <li>ระบบวิเคราะห์จะประมวลผลสรุปจุดเด่นและจุดสังเกตตามหลักการวิเคราะห์หุ้นคุณค่าของ Buffett &amp; Graham ให้แบบเรียลไทม์ทันทีที่ป้อนข้อมูล</li>
+                <li>ระบบวิเคราะห์จะประมวลผลสรุปจุดเด่นและจุดสังเกตตามหลักการวิเคราะห์หุ้นคุณค่าของ Buffett &amp; Graham ให้แบบเรียลไทม์ทันทีที่บอสป้อนข้อมูล</li>
               </ul>
             </div>
           </div>
@@ -1678,11 +1490,11 @@
         <div id="tab-projection" class="tab-content" role="tabpanel">
           <div>
             <h2 class="section-title">ทำนายราคาหุ้นและผลตอบแทนอนาคต (3 ปี และ 5 ปี)</h2>
-            <p class="section-desc">ประเมินมูลค่า ราคาตลาดเป้าหมาย และปันผลสะสมตามเกณฑ์ EPS Growth</p>
+            <p class="section-desc">ประเมินมูลค่า ราคาตลาดเป้าหมาย และปันผลสะสมตามเกณฑ์ EPS Growth ฝั่งซ้าย</p>
           </div>
 
           <!-- Year 3 Projections Panel -->
-          <h3 class="projection-heading year-3">🔮 ทำนายราคาและผลการลงทุนเมื่อครบ 3 ปี (Year 3)</h3>
+          <h3 class="quick-title" style="font-size: 14px; color: var(--brand); border-bottom: 2px solid var(--brand-soft); padding-bottom: 4px; margin-bottom: var(--space-3);">🔮 ทำนายราคาและผลการลงทุนเมื่อครบ 3 ปี (Year 3 Projection)</h3>
           <div class="metrics-grid">
             <div class="metric-box" style="background: var(--surface-subtle);">
               <span class="metric-title">ราคาตลาดคาดการณ์ (ปีที่ 3)</span>
@@ -1710,7 +1522,7 @@
           </div>
 
           <!-- Year 5 Projections Panel -->
-          <h3 class="projection-heading year-5">🔮 ทำนายราคาและผลการลงทุนเมื่อครบ 5 ปี (Year 5)</h3>
+          <h3 class="quick-title" style="font-size: 14px; color: var(--warning); border-bottom: 2px solid var(--warning-border); padding-bottom: 4px; margin-top: var(--space-4); margin-bottom: var(--space-3);">🔮 ทำนายราคาและผลการลงทุนเมื่อครบ 5 ปี (Year 5 Projection)</h3>
           <div class="metrics-grid">
             <div class="metric-box" style="background: var(--surface-subtle);">
               <span class="metric-title">ราคาตลาดคาดการณ์ (ปีที่ 5)</span>
@@ -1738,19 +1550,19 @@
           </div>
 
           <!-- SVG Future Trajectory Chart -->
-          <div class="chart-section" style="margin-top: var(--space-2);">
-            <h3 class="chart-title">แผนภาพทำนายแนวโน้มราคาระยะยาว 5 ปี (Projected Trajectory)</h3>
+          <div class="chart-section" style="margin-top: var(--space-4);">
+            <h3 class="chart-title">แผนภาพทำนายแนวโน้มราคาระยะยาว 5 ปี (Projected Price Trajectory)</h3>
             <div class="historical-chart-container">
               <svg id="trajectorySvg" viewBox="0 0 500 180">
                 <!-- Rendered by JS -->
               </svg>
               <div class="chart-legend" id="trajectoryLegend">
-                <span>ปี 0</span>
-                <span>ปีที่ 1</span>
-                <span>ปีที่ 2</span>
-                <span>ปีที่ 3</span>
-                <span>ปีที่ 4</span>
-                <span>ปีที่ 5</span>
+                <span>ปัจจุบัน</span>
+                <span>ปี 1</span>
+                <span>ปี 2</span>
+                <span title="เป้าหมายระยะกลาง">ปี 3<small>ระยะกลาง</small></span>
+                <span>ปี 4</span>
+                <span title="เป้าหมายระยะยาว">ปี 5<small>ระยะยาว</small></span>
               </div>
             </div>
           </div>
@@ -1767,7 +1579,7 @@
             <p class="section-desc">คำนวณผลตอบแทนเมื่อออมหุ้นนี้สม่ำเสมอทุก ๆ เดือนตามระดับการเติบโตคาดการณ์</p>
           </div>
 
-          <div class="dca-controls-grid">
+          <div class="metrics-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
             <div class="form-field">
               <label for="dcaAmountNumber">
                 <span>จำนวนเงินออมรายเดือน</span>
@@ -1775,13 +1587,13 @@
               </label>
               <div class="slider-row">
                 <input type="range" id="dcaAmountSlider" min="1000" max="50000" step="1000" value="5000">
-                <input type="number" id="dcaAmountNumber" class="slider-num" min="100" step="500" value="5000" inputmode="numeric" style="width: 112px !important;">
+                <input type="number" id="dcaAmountNumber" class="slider-num" min="100" step="500" value="5000" style="width: 100px !important;">
               </div>
             </div>
 
             <div class="form-field">
               <label for="dcaYearsSelect">ระยะเวลาในการสะสม</label>
-              <select id="dcaYearsSelect" class="select-custom" style="min-height: 48px; width: 100%;">
+              <select id="dcaYearsSelect" class="select-custom" style="padding: 10px 12px; font-size: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); height: 42px;">
                 <option value="1">1 ปี (12 เดือน)</option>
                 <option value="3" selected>3 ปี (36 เดือน)</option>
                 <option value="5">5 ปี (60 เดือน)</option>
@@ -1791,12 +1603,12 @@
           </div>
 
           <!-- DCA Portfolio Banner -->
-          <div class="valuation-banner" style="background: var(--brand-soft); border-color: rgba(2, 132, 199, 0.25);">
+          <div class="valuation-banner" style="background: var(--brand-soft); border-color: rgba(2, 132, 199, 0.2);">
             <div class="valuation-main">
-              <span class="valuation-label" style="color: var(--brand); font-weight: 700;">มูลค่าพอร์ตรวมเมื่อจบโครงการ (DCA Portfolio Value)</span>
+              <span class="valuation-label" style="color: var(--brand); font-weight: 600;">มูลค่าพอร์ตรวมเมื่อจบโครงการ (DCA Portfolio Value)</span>
               <span id="dcaPortfolioValDisplay" class="valuation-value" style="color: var(--brand);">฿0.00</span>
             </div>
-            <div id="dcaProfitPercentPill" class="status-pill undervalued">—</div>
+            <div id="dcaProfitPercentPill" class="status-pill undervalued" style="font-size: 14px; padding: 6px 16px;">—</div>
           </div>
 
           <!-- DCA Breakdown Grid -->
@@ -1827,7 +1639,7 @@
           </div>
 
           <div class="formula-note" style="border-left: 4px solid var(--brand);">
-            <strong>คำอธิบายแบบจำลอง DCA:</strong> เป็นการซื้อแบบเฉลี่ยต้นทุนสม่ำเสมอทุกสิ้นเดือน โดยราคาหุ้นเริ่มต้นคำนวณจากราคาตลาดปัจจุบัน และขยายตัวตามเกณฑ์ EPS Growth ที่ระบุในแถบข้อมูลพื้นฐาน (มูลค่าพอร์ตปลายงวดคำนวณจากหุ้นสะสมคูณราคาหุ้น ณ เดือนสุดท้าย)
+            <strong>คำอธิบายแบบจำลอง DCA:</strong> เป็นการซื้อแบบเฉลี่ยต้นทุนสม่ำเสมอทุกสิ้นเดือน โดยราคาหุ้นเริ่มต้นคำนวณจากราคาตลาดปัจจุบัน และขยายตัวตามเกณฑ์ EPS Growth ที่ระบุในแถบด้านซ้าย (มูลค่าพอร์ตปลายงวดคำนวณจากหุ้นสะสมคูณราคาหุ้น ณ เดือนสุดท้าย)
           </div>
         </div>
 
@@ -1841,31 +1653,31 @@
           <div class="guide-box">
             <div class="guide-category">
               <h3 class="guide-category-title">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                 </svg>
                 ตลาดหลักทรัพย์แห่งประเทศไทย (SET)
               </h3>
-
+              
               <div class="guide-item">
-                <p class="guide-item-title">1. SETSMART / SETTrade (งบการเงิน 5–10 ปีย้อนหลัง)</p>
-                <p class="guide-item-desc">เป็นฐานข้อมูลที่ดีที่สุดในการตรวจสอบค่ากำไรต่อหุ้น (EPS), มูลค่าทางบัญชี (BVPS), และเงินปันผล (DPS) รายปีเพื่อนำมาป้อนคำนวณในโปรแกรม</p>
+                <p class="guide-item-title">1. <a rel="noopener" style="color: var(--brand); text-decoration: underline; font-weight: 600;" data-link-removed aria-disabled="true" role="link" title="Link removed: its address didn't come from this conversation.">SETSMART</a> / <a rel="noopener" style="color: var(--brand); text-decoration: underline; font-weight: 600;" data-link-removed aria-disabled="true" role="link" title="Link removed: its address didn't come from this conversation.">SETTrade</a> (งบการเงิน 5-10 ปีย้อนหลัง)</p>
+                <p class="guide-item-desc">เป็นฐานข้อมูลที่ดีที่สุดในการตรวจสอบค่ากำไรต่อหุ้น ($EPS$), มูลค่าทางบัญชี ($BVPS$), และเงินปันผล ($DPS$) รายปีเพื่อนำมาป้อนคำนวณในโปรแกรม</p>
               </div>
 
               <div class="guide-item">
-                <p class="guide-item-title">2. รายงานประจำปี 56-1 One Report</p>
-                <p class="guide-item-desc">ดาวน์โหลดฟรีจากหน้าโปรไฟล์หุ้นในเว็บไซต์ตลาดหลักทรัพย์ฯ เพื่อศึกษาโครงสร้างรายได้เชิงลึก, บทวิเคราะห์ความมั่นคงทางการแข่งขัน และแผนการขยายงานของบริษัท</p>
+                <p class="guide-item-title">2. <a href="https://www.set.or.th/app/online-data/one-report" target="_blank" rel="noopener" style="color: var(--brand); text-decoration: underline; font-weight: 600;">รายงานประจำปี 56-1 One Report</a></p>
+                <p class="guide-item-desc">ดาวน์โหลดฟรีจากหน้าโปรไฟล์หุ้นในเว็บ set.or.th เพื่อศึกษาโครงสร้างรายได้เชิงลึก, บทวิเคราะห์ความมั่นคงทางการแข่งขัน และแผนการขยายงานของบริษัท</p>
               </div>
 
               <div class="guide-item">
-                <p class="guide-item-title">3. Opportunity Day (SET Opportunity)</p>
-                <p class="guide-item-desc">รับชมวิดีโอสัมภาษณ์ผู้บริหารและแถลงแผนงานรายไตรมาสแบบเจาะลึก เพื่อหาเป้าหมายอัตราการเติบโตคาดการณ์ (EPS Growth) ที่สมจริงที่สุด</p>
+                <p class="guide-item-title">3. <a rel="noopener" style="color: var(--brand); text-decoration: underline; font-weight: 600;" data-link-removed aria-disabled="true" role="link" title="Link removed: its address didn't come from this conversation.">Opportunity Day (SET Opportunity)</a></p>
+                <p class="guide-item-desc">รับชมวิดีโอสัมภาษณ์ผู้บริหารและแถลงแผนงานรายไตรมาสแบบเจาะลึก เพื่อหาเป้าหมายอัตราการเติบโตคาดการณ์ ($EPS\ Growth$) ที่สมจริงที่สุด</p>
               </div>
             </div>
 
             <div class="guide-category">
               <h3 class="guide-category-title">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="12" r="10"></circle>
                   <line x1="2" y1="12" x2="22" y2="12"></line>
                   <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
@@ -1874,7 +1686,7 @@
               </h3>
 
               <div class="guide-item">
-                <p class="guide-item-title">1. SEC Edgar System (รายงาน 10-K และ 10-Q)</p>
+                <p class="guide-item-title">1. <a rel="noopener" style="color: var(--brand); text-decoration: underline; font-weight: 600;" data-link-removed aria-disabled="true" role="link" title="Link removed: its address didn't come from this conversation.">SEC Edgar System</a> (รายงาน 10-K และ 10-Q)</p>
                 <p class="guide-item-desc">ระบบสืบค้นงบการเงินอย่างเป็นทางการของสหรัฐฯ รวบรวมรายงานงวดปี (10-K) และรายไตรมาส (10-Q) ของหุ้นยักษ์ใหญ่เช่น Apple, Tesla, Microsoft, Google แบบละเอียดยิบ</p>
               </div>
 
@@ -1884,21 +1696,21 @@
               </div>
 
               <div class="guide-item">
-                <p class="guide-item-title">3. เว็บไซต์นักลงทุนสัมพันธ์ของบริษัท (Investor Relations)</p>
+                <p class="guide-item-title">3. <a rel="noopener" style="color: var(--brand); text-decoration: underline; font-weight: 600;" data-link-removed aria-disabled="true" role="link" title="Link removed: its address didn't come from this conversation.">เว็บไซต์นักลงทุนสัมพันธ์ของบริษัท (Investor Relations)</a></p>
                 <p class="guide-item-desc">พิมพ์ค้นหาชื่อหุ้น เช่น "Tesla Investor Relations" เพื่อเข้าไปอ่านเอกสารสรุปผลประกอบการประจำไตรมาส (Earnings Slides) และรับฟังคำบันทึกเสียงถามตอบสดจากผู้บริหารหลัก</p>
               </div>
             </div>
 
             <div class="guide-category" style="border-color: var(--positive-border); background: var(--positive-bg);">
               <h3 class="guide-category-title" style="color: var(--positive);">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="20 6 9 17 4 12"></polyline>
                 </svg>
                 ขั้นตอนปฏิบัติเพื่อหาคุณค่าหุ้นที่แม่นยำที่สุด
               </h3>
-              <p class="guide-item-desc">
+              <p class="guide-item-desc" style="font-size: 13px; line-height: 1.6; color: var(--ink-secondary);">
                 1. ค้นหาค่า <strong>EPS ล่าสุด (TTM)</strong> และราคาตลาดของหุ้นนั้นๆ<br>
-                2. นำไปป้อนลงในช่องข้อมูลพื้นฐานเพื่อให้อัตราส่วน <strong>P/E และ ROE</strong> แสดงผลอัตโนมัติ<br>
+                2. นำไปป้อนลงในช่องด้านซ้ายเพื่อให้อัตราส่วน <strong>P/E และ ROE</strong> แสดงผลอัตโนมัติ<br>
                 3. นำ <strong>EPS Growth</strong> ที่ประเมินตามแผนธุรกิจของบริษัทมาตั้งสมมติฐาน และปรับ <strong>Discount Rate</strong> ตามความปลอดภัย<br>
                 4. สลับดูค่าประเมินราคาเหมาะสมคู่กับ <strong>Margin of Safety</strong> และสถิติแนวโน้มออมสะสม (DCA) เพื่อเริ่มวางแผนลงทุนจริงอย่างรอบคอบ!
               </p>
@@ -1907,9 +1719,9 @@
         </div>
 
         <!-- Export & Action Controls Block -->
-        <div class="insights-section" style="border-top: 1px dashed var(--border); margin-top: var(--space-2);">
+        <div class="insights-section" style="border-top: 1px dashed var(--border); margin-top: var(--space-4);">
           <button type="button" id="printReportBtn" class="btn btn-secondary" style="width: 100%; justify-content: center; gap: 8px; font-weight: 600; border-color: var(--brand); color: var(--brand);">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="6 9 6 2 18 2 18 9"></polyline>
               <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
               <rect x="6" y="14" width="12" height="8"></rect>
@@ -1919,7 +1731,7 @@
         </div>
 
         <div class="formula-note">
-          <strong>สมมติฐานและการอ้างอิง:</strong> ดึงข้อมูลราคาและตัวเลขพื้นฐานล่าสุดอ้างอิงราคาหุ้นไทยจากตลาดหลักทรัพย์แห่งประเทศไทย (SET) และราคาหุ้นต่างประเทศอ้างอิงจาก Nasdaq (อัปเดตปลายปี 2026) ด้วยระบบประเมินโมเดลคิดลดกำไร 5 ปี (5-Year EPS Growth)
+          <strong>สมมติฐานและการอ้างอิง:</strong> ราคาตลาดดึงจาก Yahoo Finance ผ่าน Proxy ของคุณ (อาจดีเลย์ประมาณ 15 นาที) ส่วน EPS / BVPS / DPS มาจากฐานข้อมูลที่คุณบันทึกไว้ หรือจาก Finnhub / Yahoo Finance เมื่อดึงอัตโนมัติสำเร็จ ค่าที่ติดป้าย "ค่าประมาณ" ควรตรวจกับงบการเงินล่าสุด (เช่น จาก set.or.th) ก่อนใช้งาน ประเมินมูลค่าด้วยโมเดลคิดลดกำไร 5 ปี (5-Year EPS Growth) เพื่อประกอบการวิเคราะห์เท่านั้น ไม่ใช่คำแนะนำการลงทุน
         </div>
       </section>
     </div>
@@ -1927,7 +1739,7 @@
     <!-- Saved Stocks Comparison Table -->
     <section class="card" aria-labelledby="watchlist-heading">
       <h2 id="watchlist-heading" class="section-title">ตารางเปรียบเทียบหุ้นที่บันทึกไว้</h2>
-      <p class="section-desc">แตะที่ชื่อย่อหุ้นเพื่อโหลดข้อมูลกลับไปแก้ไขหรือวิเคราะห์ซ้ำ</p>
+      <p class="section-desc">คลิกที่ชื่อย่อหุ้นเพื่อโหลดข้อมูลกลับไปแก้ไขหรือวิเคราะห์ซ้ำ</p>
 
       <div id="emptyWatchlist" class="empty-state">
         <p class="empty-state-title">ยังไม่มีรายการหุ้นในตารางเปรียบเทียบ</p>
@@ -1985,9 +1797,6 @@
       const pegDisplay = document.getElementById('pegDisplay');
       const mosDisplay = document.getElementById('mosDisplay');
 
-      const barGroupContainer = document.getElementById('barGroupContainer');
-      const chartThemeSelect = document.getElementById('chartThemeSelect');
-      const chartModeSelect = document.getElementById('chartModeSelect');
       const marketBar = document.getElementById('marketBar');
       const intrinsicBar = document.getElementById('intrinsicBar');
       const marketBarVal = document.getElementById('marketBarVal');
@@ -2039,14 +1848,24 @@
       const projReturn5Display = document.getElementById('projReturn5Display');
 
       const trajectorySvg = document.getElementById('trajectorySvg');
+
+      // Print Report Button
       const printReportBtn = document.getElementById('printReportBtn');
 
+      // ======================================================================
+      // ฐานข้อมูลหุ้น (EPS / BVPS / DPS)
+      //   1) BUILTIN_DB  : ข้อมูลตั้งต้นในไฟล์ (แก้ไขไม่ได้จากหน้าเว็บ)
+      //   2) userDb      : คลังของผู้ใช้ เก็บใน localStorage (บันทึก/ส่งออก/นำเข้าได้)
+      //   ลำดับการค้นหา: คลังของผู้ใช้ > ข้อมูลตั้งต้น
+      //   est:true = ค่าประมาณเพื่ออ้างอิง ควรตรวจกับงบการเงินล่าสุดก่อนใช้งานจริง
+      // ======================================================================
       const DB_VERSION = 1;
       const DB_ASOF = '26 พ.ย. 2569';
       const STORAGE_KEY_DB = 'stockval.userDb.v1';
       const STORAGE_KEY_WATCH = 'stockval.watchlist.v1';
 
       const BUILTIN_DB = {
+        // --- ชุดเดิม (ราคา + ประวัติราคา 5 ช่วง) ---
         "PTT":    { name: "ปตท.", market: "TH", price: 37.00, eps: 5.10, bvps: 42.05, dps: 2.00, growth: 5.0, discount: 10.0, history: [33.25, 35.75, 34.00, 32.50, 37.00] },
         "AOT":    { name: "ท่าอากาศยานไทย", market: "TH", price: 54.75, eps: 1.40, bvps: 9.50, dps: 0.79, growth: 6.0, discount: 10.0, history: [75.00, 60.00, 58.00, 62.00, 54.75] },
         "CPALL":  { name: "ซีพี ออลล์", market: "TH", price: 50.75, eps: 3.10, bvps: 16.56, dps: 1.50, growth: 8.5, discount: 10.0, history: [68.25, 56.50, 57.00, 58.00, 50.75] },
@@ -2059,6 +1878,7 @@
         "GOOG":   { name: "Alphabet", market: "US", price: 273.10, eps: 7.50, bvps: 28.90, dps: 0.80, growth: 11.5, discount: 9.5, history: [88.73, 140.93, 189.33, 313.19, 273.10] },
         "NVDA":   { name: "NVIDIA", market: "US", price: 149.30, eps: 2.80, bvps: 4.90, dps: 0.04, growth: 22.0, discount: 11.0, history: [14.61, 49.52, 133.94, 186.07, 149.30] },
 
+        // --- ชุดขยาย: ค่าประมาณ EPS/BVPS/DPS (ไม่มีราคา ให้กรอกราคาปัจจุบันเอง) ---
         "BBL":    { name: "ธนาคารกรุงเทพ", market: "TH", eps: 21.0, bvps: 235, dps: 9.0, growth: 4.0, discount: 10.0, est: true },
         "SCB":    { name: "เอสซีบี เอกซ์ (SCBX)", market: "TH", eps: 12.5, bvps: 80, dps: 6.5, growth: 4.0, discount: 10.0, est: true },
         "SCBX":   { name: "เอสซีบี เอกซ์", market: "TH", eps: 12.5, bvps: 80, dps: 6.5, growth: 4.0, discount: 10.0, est: true },
@@ -2069,7 +1889,7 @@
         "CPN":    { name: "เซ็นทรัลพัฒนา", market: "TH", eps: 3.5, bvps: 28, dps: 1.6, growth: 6.0, discount: 10.0, est: true },
         "HMPRO":  { name: "โฮม โปรดักส์ เซ็นเตอร์", market: "TH", eps: 0.55, bvps: 2.4, dps: 0.45, growth: 5.0, discount: 10.0, est: true },
         "EGCO":   { name: "ผลิตไฟฟ้า", market: "TH", eps: 17.0, bvps: 190, dps: 7.0, growth: 3.0, discount: 9.5, est: true },
-
+        // --- หุ้นสหรัฐ ---
         "AMZN":   { name: "Amazon", market: "US", eps: 6.5, bvps: 25, dps: 0, growth: 14.0, discount: 10.0, est: true },
         "META":   { name: "Meta Platforms", market: "US", eps: 23.0, bvps: 70, dps: 2.1, growth: 12.0, discount: 10.0, est: true },
         "JPM":    { name: "JPMorgan Chase", market: "US", eps: 20.0, bvps: 125, dps: 5.5, growth: 6.0, discount: 9.5, est: true },
@@ -2081,6 +1901,7 @@
         "XOM":    { name: "Exxon Mobil", market: "US", eps: 7.0, bvps: 55, dps: 4.0, growth: 3.0, discount: 10.0, est: true }
       };
 
+      // ---- ที่เก็บข้อมูลแบบปลอดภัย (ถ้า localStorage ใช้ไม่ได้ จะเก็บในหน่วยความจำแทน) ----
       let storageOk = true;
       const memoryStore = {};
       function storeGet(key) {
@@ -2106,6 +1927,7 @@
         return Number.isFinite(n) ? n : null;
       }
 
+      // ตรวจ/ทำความสะอาดระเบียนหุ้นหนึ่งตัว
       function sanitizeRecord(raw) {
         if (!raw || typeof raw !== 'object') return null;
         const rec = {
@@ -2145,6 +1967,7 @@
             if (sym && rec) userDb[sym] = rec;
           });
         } catch (e) {
+          // ข้อมูลในเครื่องเสียหาย: เก็บสำเนาไว้แล้วเริ่มใหม่ ไม่ให้แอปล่ม
           storeSet(STORAGE_KEY_DB + '.corrupt', raw);
           userDb = {};
         }
@@ -2153,6 +1976,7 @@
         storeSet(STORAGE_KEY_DB, JSON.stringify({ version: DB_VERSION, stocks: userDb }));
       }
 
+      // ค้นหาหุ้น: คลังผู้ใช้มาก่อน แล้วเติมช่องที่ขาด (เช่น history) จากข้อมูลตั้งต้น
       function getStock(symbol) {
         const sym = normSymbol(symbol);
         if (!sym) return null;
@@ -2178,6 +2002,7 @@
         const syms = allSymbols();
         const starts = syms.filter(function (x) { return x.indexOf(q) === 0; });
         const contains = syms.filter(function (x) { return x.indexOf(q) > 0; });
+        // ค้นจากชื่อบริษัทด้วย
         const byName = syms.filter(function (x) {
           const st = getStock(x);
           return st && st.name && st.name.toUpperCase().indexOf(q) >= 0 && starts.indexOf(x) < 0 && contains.indexOf(x) < 0;
@@ -2204,28 +2029,6 @@
         });
       }
 
-      function getChartThemeColor() {
-        const theme = chartThemeSelect ? chartThemeSelect.value : 'classic';
-        if (theme === 'emerald') return 'var(--positive)';
-        if (theme === 'amber') return 'var(--warning)';
-        if (theme === 'dark') return 'var(--ink-secondary)';
-        return 'var(--brand)';
-      }
-
-      function getResponsiveChartSpec(svgEl) {
-        const w = (svgEl && svgEl.clientWidth) ? svgEl.clientWidth : (window.innerWidth - 64);
-        const isCompact = w < 440;
-        return {
-          width: isCompact ? 340 : 520,
-          height: isCompact ? 195 : 190,
-          marginX: isCompact ? 46 : 56,
-          marginY: isCompact ? 34 : 32,
-          axisFontSize: isCompact ? 12 : 12.5,
-          valFontSize: isCompact ? 12.5 : 13,
-          emptyFontSize: isCompact ? 13 : 14
-        };
-      }
-
       function calculateMetrics() {
         const price = parseFloat(priceInput.value);
         const eps = parseFloat(epsInput.value);
@@ -2245,6 +2048,7 @@
         const roe = (hasEps && hasBvps) ? ((eps / bvps) * 100) : null;
         const peg = (pe !== null && growth > 0) ? (pe / growth) : null;
 
+        // 5-year Discounted EPS + Terminal Value valuation
         let fairValue = null;
         if (hasEps && discount > 0) {
           const g = growth / 100;
@@ -2311,6 +2115,7 @@
         const sym = symbol || "หุ้นนี้";
         let bulletHtml = "";
 
+        // Set Main Verdict
         if (m.mos !== null) {
           if (m.mos >= 15) {
             verdictText.textContent = `${sym} มี Margin of Safety แข็งแกร่ง (${m.mos.toFixed(1)}%) น่าสนใจสะสมเพื่อลงทุนระยะยาว`;
@@ -2324,9 +2129,10 @@
           }
         }
 
+        // 1. Valuation & PE Insight
         if (m.pe !== null) {
           if (m.pe < 12) {
-            bulletHtml += `<li><span class="insight-bullet-tag positive-tag">ราคาถูก (Low P/E):</span> ค่า P/E อยู่ที่เพียง ${m.pe.toFixed(1)} เท่า คืนทุนไวเมื่อเทียบกับความสามารถในการผลิตกระแสเงินสดปัจจุบัน</li>`;
+            bulletHtml += `<li><span class="insight-bullet-tag positive-tag">ราคาถูก (Low P/E):</span> อิมเมจ P/E อยู่ที่เพียง ${m.pe.toFixed(1)} เท่า คืนทุนไวเมื่อเทียบกับความสามารถในการผลิตกระแสเงินสดปัจจุบัน</li>`;
           } else if (m.pe < 25) {
             bulletHtml += `<li><span class="insight-bullet-tag neutral-tag">ราคากลางๆ (Moderate P/E):</span> ซื้อขายที่ P/E ${m.pe.toFixed(1)} เท่า ซึ่งสะท้อนการเติบโตตามมาตรฐานอุตสาหกรรมทั่วไป</li>`;
           } else {
@@ -2334,14 +2140,16 @@
           }
         }
 
+        // 2. PBV & Safety Asset Insight
         if (m.pbv !== null) {
           if (m.pbv < 1.2) {
-            bulletHtml += `<li><span class="insight-bullet-tag positive-tag">สินทรัพย์ปลอดภัย (P/BV &lt; 1.2):</span> ซื้อขายใกล้เคียงหรือต่ำกว่ามูลค่าทางบัญชี ถือว่ามีความปลอดภัยทางงบดุลสูงตามตำรา Benjamin Graham</li>`;
+            bulletHtml += `<li><span class="insight-bullet-tag positive-tag">สินทรัพย์ปลอดภัย (P/BV < 1.2):</span> ซื้อขายใกล้เคียงหรือต่ำกว่ามูลค่าทางบัญชี ถือว่ามีความปลอดภัยทางงบดุลสูงตามตำรา Benjamin Graham</li>`;
           } else {
             bulletHtml += `<li><span class="insight-bullet-tag neutral-tag">สิทธิบัตรและแบรนด์ (P/BV):</span> P/BV อยู่ที่ ${m.pbv.toFixed(1)} เท่า บ่งชี้ว่าบริษัทมีสัดส่วนสินทรัพย์ไม่มีตัวตนหรือความนิยมตราสินค้าที่สูงกว่าสินทรัพย์สุทธิ</li>`;
           }
         }
 
+        // 3. ROE & Profit Efficiency
         if (m.roe !== null) {
           if (m.roe >= 15) {
             bulletHtml += `<li><span class="insight-bullet-tag positive-tag">สุดยอดคุณภาพ (High ROE):</span> อัตรา ROE สูงถึง ${m.roe.toFixed(1)}% สะท้อนถึงการทำกำไรจากการใช้เงินทุนส่วนผู้ถือหุ้นได้อย่างทรงประสิทธิภาพชั้นเลิศ</li>`;
@@ -2352,6 +2160,7 @@
           }
         }
 
+        // 4. Dividend & Growth
         if (m.divYield !== null && m.divYield > 0) {
           if (m.divYield >= 4.5) {
             bulletHtml += `<li><span class="insight-bullet-tag positive-tag">ปันผลเด่น (High Dividend):</span> อัตราเงินปันผลตอบแทนสูงถึง ${m.divYield.toFixed(1)}% เหมาะสมอย่างยิ่งกับนักลงทุนสาย Passive Income เน้นรับปันผลสม่ำเสมอ</li>`;
@@ -2362,18 +2171,21 @@
           bulletHtml += `<li><span class="insight-bullet-tag warning-tag">ไม่มีเงินปันผล:</span> ไม่มีการจ่ายเงินปันผล (0.0%) หุ้นนี้จะเน้นการเติบโตของส่วนต่างราคาหุ้นเป็นหลัก (Growth Stock)</li>`;
         }
 
+        // 5. PEG Ratio Insight
         if (m.peg !== null) {
           if (m.peg <= 1.0) {
-            bulletHtml += `<li><span class="insight-bullet-tag positive-tag">การเติบโตคุ้มค่า (PEG &lt;= 1):</span> ค่า PEG อยู่ที่ ${m.peg.toFixed(2)} เท่า แสดงว่าความเร็วในการเติบโตกำไรของหุ้นชนะอัตราส่วน P/E ซื้อแล้วมีแต้มต่อเชิงมูลค่าสูง</li>`;
+            bulletHtml += `<li><span class="insight-bullet-tag positive-tag">การเติบโตคุค่า (PEG <= 1):</span> ค่า PEG อยู่ที่ ${m.peg.toFixed(2)} เท่า แสดงว่าความเร็วในการเติบโตกำไรของหุ้นชนะอัตราส่วน P/E ซื้อแล้วมีแต้มต่อเชิงมูลค่าสูง</li>`;
           } else {
-            bulletHtml += `<li><span class="insight-bullet-tag warning-tag">เติบโตแพง (PEG &gt; 1):</span> ค่า PEG สูงที่ ${m.peg.toFixed(2)} เท่า บ่งชี้ว่าอัตราการเติบโตที่คาดการณ์อาจจะไม่คุ้มค่ากับราคา P/E ที่ต้องจ่ายพรีเมียมในปัจจุบัน</li>`;
+            bulletHtml += `<li><span class="insight-bullet-tag warning-tag">เติบโตแพง (PEG > 1):</span> ค่า PEG สูงที่ ${m.peg.toFixed(2)} เท่า บ่งชี้ว่าอัตราการเติบโตที่คาดการณ์อาจจะไม่คุ้มค่ากับราคา P/E ที่ต้องจ่ายพรีเมียมในปัจจุบัน</li>
+            `;
           }
         }
 
+        // 6. Investment Horizon Insight (Short-term vs Long-term Analysis)
         if (m.mos !== null) {
           const isHighGrowth = m.growth >= 12;
           const isHighQuality = m.roe >= 12 && (m.divYield !== null && m.divYield >= 3);
-
+          
           if (m.mos >= 15 && isHighQuality) {
             bulletHtml += `<li><span class="insight-bullet-tag positive-tag">แนะนำลงทุนระยะยาว (Long-Term Value):</span> หุ้นนี้มีแต้มต่อ Margin of Safety ค่อนข้างแข็งแกร่ง มีพื้นฐานดี และให้ผลตอบแทนปันผลสม่ำเสมอ เหมาะมากสำหรับการสะสมเพื่อถือลงทุนระยะยาว (1-3 ปีขึ้นไป)</li>`;
           } else if (m.mos < 0 && isHighGrowth) {
@@ -2397,12 +2209,10 @@
           historyData = stockRec.history;
         }
 
-        const spec = getResponsiveChartSpec(historySvg);
-        historySvg.setAttribute('viewBox', `0 0 ${spec.width} ${spec.height}`);
-
         if (historyData.length < 5) {
+          // Draw empty state
           historySvg.innerHTML = `
-            <text x="${spec.width / 2}" y="${spec.height / 2}" class="chart-text" style="font-size:${spec.emptyFontSize}px;">ยังไม่มีข้อมูลประวัติราคาของหุ้นตัวนี้</text>
+            <text x="250" y="90" class="chart-text" style="font-size:var(--svg-fs-msg);">ยังไม่มีข้อมูลประวัติราคาของหุ้นตัวนี้ (แสดงเฉพาะหุ้นที่มีข้อมูลจริง)</text>
           `;
           return;
         }
@@ -2411,39 +2221,55 @@
         const maxVal = Math.max(...historyData) * 1.1;
         const range = maxVal - minVal || 1;
 
-        const chartWidth = spec.width - spec.marginX * 1.6;
-        const startX = spec.marginX * 1.05;
-        const chartHeight = spec.height - spec.marginY * 2;
+        // Map data to SVG viewport points (500 width, 180 height)
+        const narrow = window.innerWidth <= 600;
+        const width = 500;
+        const height = narrow ? 240 : 180;
+        const marginX = narrow ? 66 : 50;
+        historySvg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+        alignLegend('chartLegend', 5, marginX, width);
+        const marginY = 30;
+        const chartWidth = width - marginX * 2;
+        const chartHeight = height - marginY * 2;
 
         const points = historyData.map((val, idx) => {
-          const x = startX + (idx * (chartWidth / 4));
-          const y = spec.height - spec.marginY - ((val - minVal) / range) * chartHeight;
+          const x = marginX + (idx * (chartWidth / 4));
+          const y = height - marginY - ((val - minVal) / range) * chartHeight;
           return { x, y, value: val };
         });
 
+        // Generate Grid Lines (Y-Axis levels)
         let gridHtml = "";
         const gridLevels = 3;
         for (let i = 0; i < gridLevels; i++) {
           const val = minVal + (i * (range / (gridLevels - 1)));
-          const y = spec.height - spec.marginY - ((val - minVal) / range) * chartHeight;
+          const y = height - marginY - ((val - minVal) / range) * chartHeight;
           gridHtml += `
-            <line x1="${startX}" y1="${y}" x2="${startX + chartWidth}" y2="${y}" class="chart-grid-line"></line>
-            <text x="${startX - 8}" y="${y + 4}" class="chart-text" style="text-anchor: end; font-size: ${spec.axisFontSize}px;">${formatNum(val, 1)}</text>
+            <line x1="${marginX}" y1="${y}" x2="${width - marginX}" y2="${y}" class="chart-grid-line"></line>
+            <text x="${marginX - 8}" y="${y + 4}" class="chart-text" style="text-anchor: end;">${formatNum(val, 1)}</text>
           `;
         }
 
+        // Create the smooth line path
         let pathD = `M ${points[0].x} ${points[0].y}`;
         for (let i = 1; i < points.length; i++) {
           pathD += ` L ${points[i].x} ${points[i].y}`;
         }
 
-        const lineThemeColor = getChartThemeColor();
+        let lineThemeColor = "var(--brand)";
+        if (typeof chartThemeSelect !== 'undefined' && chartThemeSelect) {
+          const theme = chartThemeSelect.value;
+          if (theme === 'emerald') lineThemeColor = 'var(--positive)';
+          else if (theme === 'amber') lineThemeColor = 'var(--warning)';
+          else if (theme === 'dark') lineThemeColor = 'var(--ink-secondary)';
+        }
 
+        // Combine into SVG
         let dotsHtml = "";
-        points.forEach((p) => {
+        points.forEach((p, idx) => {
           dotsHtml += `
-            <circle cx="${p.x}" cy="${p.y}" r="5.5" class="chart-dot" style="stroke: ${lineThemeColor};"></circle>
-            <text x="${p.x}" y="${p.y - 12}" class="chart-dot-val" style="font-size: ${spec.valFontSize}px;">${formatNum(p.value, 1)}</text>
+            <circle cx="${p.x}" cy="${p.y}" r="5" class="chart-dot" style="stroke: ${lineThemeColor};"></circle>
+            <text x="${p.x}" y="${p.y - 12}" class="chart-dot-val">${formatNum(p.value, 1)}</text>
           `;
         });
 
@@ -2460,9 +2286,6 @@
         const dps = parseFloat(dpsInput.value) || 0;
         const growth = parseFloat(growthNumber.value) || 0;
 
-        const spec = getResponsiveChartSpec(trajectorySvg);
-        trajectorySvg.setAttribute('viewBox', `0 0 ${spec.width} ${spec.height}`);
-
         if (price <= 0 || eps <= 0) {
           projPrice3Display.textContent = '—';
           projEps3Display.textContent = '—';
@@ -2475,13 +2298,14 @@
           projReturn5Display.textContent = '—';
 
           trajectorySvg.innerHTML = `
-            <text x="${spec.width / 2}" y="${spec.height / 2}" class="chart-text" style="font-size:${spec.emptyFontSize}px;">กรอกราคาตลาดและ EPS เพื่อทำนายแนวโน้ม</text>
+            <text x="250" y="90" class="chart-text" style="font-size:var(--svg-fs-msg);">กรุณากรอกข้อมูลราคากลาง และ EPS เพื่อประมวลผลทำนายราคา</text>
           `;
           return;
         }
 
         const g = growth / 100;
 
+        // Year 3 Predictions
         const eps3 = eps * Math.pow(1 + g, 3);
         const price3 = price * Math.pow(1 + g, 3);
         let divAccum3 = 0;
@@ -2490,6 +2314,7 @@
         }
         const totalReturn3 = ((price3 + divAccum3 - price) / price) * 100;
 
+        // Year 5 Predictions
         const eps5 = eps * Math.pow(1 + g, 5);
         const price5 = price * Math.pow(1 + g, 5);
         let divAccum5 = 0;
@@ -2498,6 +2323,7 @@
         }
         const totalReturn5 = ((price5 + divAccum5 - price) / price) * 100;
 
+        // Render to UI
         projPrice3Display.textContent = '฿' + formatNum(price3);
         projEps3Display.textContent = '฿' + formatNum(eps3);
         projDivAccum3Display.textContent = '฿' + formatNum(divAccum3);
@@ -2508,6 +2334,7 @@
         projDivAccum5Display.textContent = '฿' + formatNum(divAccum5);
         projReturn5Display.textContent = (totalReturn5 >= 0 ? '+' : '') + formatNum(totalReturn5, 1) + '%';
 
+        // Build Future Trajectory SVG Chart
         const futurePrices = [price];
         for (let i = 1; i <= 5; i++) {
           futurePrices.push(price * Math.pow(1 + g, i));
@@ -2517,27 +2344,35 @@
         const maxVal = Math.max(...futurePrices) * 1.05;
         const range = maxVal - minVal || 1;
 
-        const chartWidth = spec.width - spec.marginX * 1.65;
-        const startX = spec.marginX * 1.05;
-        const chartHeight = spec.height - spec.marginY * 2;
+        const narrow = window.innerWidth <= 600;
+        const width = 500;
+        const height = narrow ? 240 : 180;
+        const marginX = narrow ? 70 : 55;
+        trajectorySvg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+        alignLegend('trajectoryLegend', 6, marginX, width);
+        const marginY = 30;
+        const chartWidth = width - marginX * 2;
+        const chartHeight = height - marginY * 2;
 
         const points = futurePrices.map((val, idx) => {
-          const x = startX + (idx * (chartWidth / 5));
-          const y = spec.height - spec.marginY - ((val - minVal) / range) * chartHeight;
+          const x = marginX + (idx * (chartWidth / 5));
+          const y = height - marginY - ((val - minVal) / range) * chartHeight;
           return { x, y, value: val };
         });
 
+        // Grid lines
         let gridHtml = "";
         const gridLevels = 3;
         for (let i = 0; i < gridLevels; i++) {
           const val = minVal + (i * (range / (gridLevels - 1)));
-          const y = spec.height - spec.marginY - ((val - minVal) / range) * chartHeight;
+          const y = height - marginY - ((val - minVal) / range) * chartHeight;
           gridHtml += `
-            <line x1="${startX}" y1="${y}" x2="${startX + chartWidth}" y2="${y}" class="chart-grid-line"></line>
-            <text x="${startX - 8}" y="${y + 4}" class="chart-text" style="text-anchor: end; font-size: ${spec.axisFontSize}px;">${formatNum(val, 1)}</text>
+            <line x1="${marginX}" y1="${y}" x2="${width - marginX}" y2="${y}" class="chart-grid-line"></line>
+            <text x="${marginX - 8}" y="${y + 4}" class="chart-text" style="text-anchor: end;">${formatNum(val, 1)}</text>
           `;
         }
 
+        // Draw dotted trend line
         let pathD = `M ${points[0].x} ${points[0].y}`;
         for (let i = 1; i < points.length; i++) {
           pathD += ` L ${points[i].x} ${points[i].y}`;
@@ -2545,14 +2380,15 @@
 
         let dotsHtml = "";
         points.forEach((p, idx) => {
+          // Year 3 and Year 5 are marked specifically
           const isKeyYear = idx === 3 || idx === 5;
-          const rSize = isKeyYear ? 6 : 4.5;
+          const rSize = isKeyYear ? 6 : 4;
           const strokeColor = idx === 3 ? "var(--brand)" : (idx === 5 ? "var(--warning)" : "var(--muted)");
           const fillCol = isKeyYear ? strokeColor : "var(--surface)";
 
           dotsHtml += `
             <circle cx="${p.x}" cy="${p.y}" r="${rSize}" class="chart-dot" style="stroke: ${strokeColor}; fill: ${fillCol};"></circle>
-            <text x="${p.x}" y="${p.y - 12}" class="chart-dot-val" style="font-size: ${spec.valFontSize - 0.5}px; font-weight:${isKeyYear ? '700' : '500'}">${formatNum(p.value, 1)}</text>
+            <text x="${p.x}" y="${p.y - 12}" class="chart-dot-val" style="font-size: var(--svg-fs-val-sm); font-weight:${isKeyYear ? '700':'500'}">${formatNum(p.value, 1)}</text>
           `;
         });
 
@@ -2583,13 +2419,16 @@
           return;
         }
 
+        // Monthly growth rate
         const r = (growth / 100) / 12;
 
         let accumulatedShares = 0;
         let currentPrice = initialPrice;
 
         for (let m = 1; m <= months; m++) {
+          // Stock price grows at the end of each month
           currentPrice = initialPrice * Math.pow(1 + r, m);
+          // Invest at this month's price
           accumulatedShares += amount / currentPrice;
         }
 
@@ -2614,7 +2453,38 @@
         }
       }
 
+      // ปรับขนาดตัวอักษรในกราฟ SVG ให้ได้ขนาด "พิกเซลจริง" คงที่ทุกขนาดจอ
+      // (viewBox กว้าง 500 หน่วยถูกย่อ/ขยายตามความกว้างการ์ด จึงต้องหารด้วยอัตราส่วน)
+      function syncSvgFonts() {
+        const holder = document.getElementById('historySvg');
+        let w = holder ? holder.getBoundingClientRect().width : 0;
+        if (!w) {
+          const card = document.getElementById('results-panel-section');
+          w = card ? card.clientWidth - 48 : 0;
+        }
+        if (!w || w < 150) return;
+        const scale = w / 500;
+        const coarse = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+        const axis = Math.min(40, (coarse ? 12 : 11) / scale);
+        const val = Math.min(44, (coarse ? 13 : 12) / scale);
+        const st = document.documentElement.style;
+        st.setProperty('--svg-fs-axis', axis.toFixed(1) + 'px');
+        st.setProperty('--svg-fs-val', val.toFixed(1) + 'px');
+        st.setProperty('--svg-fs-val-sm', axis.toFixed(1) + 'px');
+        st.setProperty('--svg-fs-msg', val.toFixed(1) + 'px');
+      }
+
+      // จัดป้ายปีใต้กราฟให้ตรงกับจุดข้อมูล: จุดอยู่ที่ marginX + i*(กว้าง-2*marginX)/(N-1)
+      function alignLegend(legendId, n, marginX, width) {
+        const el = document.getElementById(legendId);
+        if (!el) return;
+        const f = marginX / width;
+        const pad = Math.max(0, (f - 0.5 / n) / (1 - 1 / n));
+        el.style.paddingLeft = el.style.paddingRight = (pad * 100).toFixed(2) + '%';
+      }
+
       function updateUI() {
+        syncSvgFonts();
         const m = calculateMetrics();
         const currentSymbol = symbolInput.value.trim() || "";
 
@@ -2629,11 +2499,7 @@
         pegDisplay.textContent = m.peg !== null ? formatNum(m.peg) : '—';
         mosDisplay.textContent = m.mos !== null ? (m.mos > 0 ? '+' : '') + formatNum(m.mos) + '%' : '—';
 
-        const isVertical = chartModeSelect && chartModeSelect.value === 'vertical';
-        if (barGroupContainer) {
-          barGroupContainer.classList.toggle('vertical', isVertical);
-        }
-        intrinsicBar.style.background = getChartThemeColor();
+        const isVertical = document.getElementById('chartModeSelect') && document.getElementById('chartModeSelect').value === 'vertical';
 
         if (m.price !== null || m.fairValue !== null) {
           const p = m.price || 0;
@@ -2664,9 +2530,16 @@
           intrinsicBarVal.textContent = '—';
         }
 
+        // Live update insights based on current calculated metrics
         updateInsights(m, currentSymbol);
+
+        // Live update historical prices graph
         updateHistoryChart();
+
+        // Live update Future Projections (3Y and 5Y)
         updateFutureProjections();
+
+        // Live update DCA Calculations
         updateDcaCalculator();
       }
 
@@ -2689,13 +2562,6 @@
       syncPair(dcaAmountSlider, dcaAmountNumber, updateUI);
 
       dcaYearsSelect.addEventListener('change', updateUI);
-      if (chartThemeSelect) chartThemeSelect.addEventListener('change', updateUI);
-      if (chartModeSelect) chartModeSelect.addEventListener('change', updateUI);
-
-      window.addEventListener('resize', function () {
-        updateHistoryChart();
-        updateFutureProjections();
-      });
 
       [symbolInput, priceInput, epsInput, bvpsInput, dpsInput].forEach(function (el) {
         el.addEventListener('input', function () {
@@ -2712,22 +2578,20 @@
         btn.addEventListener('click', function () {
           const tabId = btn.getAttribute('data-tab');
 
-          tabBtns.forEach(b => {
-            b.classList.remove('active');
-            b.setAttribute('aria-selected', 'false');
-          });
+          tabBtns.forEach(b => b.classList.remove('active'));
           tabContents.forEach(c => c.classList.remove('active'));
 
           btn.classList.add('active');
-          btn.setAttribute('aria-selected', 'true');
           document.getElementById(tabId).classList.add('active');
 
+          // Fix graph resizing issues on render
           if (tabId === 'tab-valuation' || tabId === 'tab-projection') {
             updateUI();
           }
         });
       });
 
+      // Print button handler
       printReportBtn.addEventListener('click', function() {
         window.print();
       });
@@ -2749,55 +2613,44 @@
 
           const tdSym = document.createElement('td');
           tdSym.className = 'symbol-cell';
-          tdSym.setAttribute('data-label', 'ชื่อย่อหุ้น');
           tdSym.textContent = item.symbol;
-          tdSym.title = 'แตะเพื่อโหลดข้อมูลหุ้นนี้';
+          tdSym.title = 'คลิกเพื่อโหลดข้อมูลหุ้นนี้';
           tdSym.addEventListener('click', function () {
             loadStockIntoForm(item);
-            document.getElementById('stock-form-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
           });
 
           const tdPrice = document.createElement('td');
           tdPrice.className = 'num';
-          tdPrice.setAttribute('data-label', 'ราคาตลาด');
           tdPrice.textContent = formatNum(item.price);
 
           const tdFair = document.createElement('td');
           tdFair.className = 'num';
-          tdFair.setAttribute('data-label', 'ราคาเหมาะสม');
           tdFair.textContent = formatNum(item.fairValue);
 
           const tdMos = document.createElement('td');
           tdMos.className = 'num';
-          tdMos.setAttribute('data-label', 'Margin of Safety');
           tdMos.textContent = item.mos !== null ? (item.mos > 0 ? '+' : '') + formatNum(item.mos) + '%' : '—';
 
           const tdPe = document.createElement('td');
           tdPe.className = 'num';
-          tdPe.setAttribute('data-label', 'P/E (เท่า)');
           tdPe.textContent = formatNum(item.pe);
 
           const tdPbv = document.createElement('td');
           tdPbv.className = 'num';
-          tdPbv.setAttribute('data-label', 'P/BV (เท่า)');
           tdPbv.textContent = formatNum(item.pbv);
 
           const tdYield = document.createElement('td');
           tdYield.className = 'num';
-          tdYield.setAttribute('data-label', 'Div Yield (%)');
           tdYield.textContent = item.divYield !== null ? formatNum(item.divYield) + '%' : '—';
 
           const tdStatus = document.createElement('td');
-          tdStatus.className = 'status-cell';
-          tdStatus.setAttribute('data-label', 'สถานะประเมิน');
           const pill = document.createElement('span');
           pill.className = 'status-pill ' + item.statusClass;
           pill.textContent = item.statusText;
           tdStatus.appendChild(pill);
 
           const tdAction = document.createElement('td');
-          tdAction.className = 'num action-cell';
-          tdAction.setAttribute('data-label', 'จัดการ');
+          tdAction.className = 'num';
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
           delBtn.className = 'btn btn-danger-ghost';
@@ -2869,7 +2722,6 @@
 
         persistWatchlist();
         renderWatchlist();
-        showToast("บันทึกสำเร็จ", `เพิ่ม ${symbol} เข้าตารางเปรียบเทียบแล้ว`);
       });
 
       resetBtn.addEventListener('click', function () {
@@ -2882,7 +2734,6 @@
         updateUI();
       });
 
-      let toastTimer = null;
       function showToast(title, message, isError = false) {
         toastTitle.textContent = title;
         toastMessage.textContent = message;
@@ -2894,10 +2745,13 @@
           toastIcon.className = "toast-icon";
         }
         toastNotification.classList.add('show');
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(function() {
+        setTimeout(function() {
           toastNotification.classList.remove('show');
         }, 3500);
+      }
+
+      function setBtnSearching(on) {
+        fetchPriceBtn.disabled = on;
       }
 
       function setSliderPair(slider, num, value, min, max, fallback) {
@@ -2918,16 +2772,20 @@
         updateUI();
       }
 
+      // ======================================================================
+      // ราคาสด: เรียกผ่าน Proxy (Cloudflare Worker) -> Yahoo Finance
+      // ======================================================================
       const STORAGE_KEY_PROXY = 'stockval.proxyUrl.v1';
       const LIVE_TIMEOUT_MS = 8000;
-      let searchToken = 0;
-      let lastSearchedSymbol = '';
+      let searchToken = 0; // กันผลลัพธ์เก่าเขียนทับเมื่อผู้ใช้ค้นตัวใหม่ไปแล้ว
+      let lastSearchedSymbol = ''; // กัน 'change' ของช่อง Symbol ยิงค้นหาซ้ำจนทับค่าที่ผู้ใช้เพิ่งพิมพ์
 
       function getProxyUrl() {
         const v = normalizeProxyUrl(storeGet(STORAGE_KEY_PROXY) || '');
         return /^https?:\/\//i.test(v) && !proxyUrlProblem(v) ? v : '';
       }
 
+      // ทำความสะอาด URL ที่ผู้ใช้วาง: เติม https://, ตัด /quote /health ท้าย URL, ตัด / ท้ายสุด
       function normalizeProxyUrl(raw) {
         let v = String(raw || '').trim();
         if (!v) return '';
@@ -2945,6 +2803,7 @@
         return '';
       }
 
+      // วินิจฉัยว่าการเชื่อมต่อ Proxy ติดตรงไหน
       async function diagnoseProxy(base) {
         const origin = (location.protocol === 'file:' || !location.origin || location.origin === 'null') ? 'null (เปิดไฟล์จากเครื่องโดยตรง)' : location.origin;
         const bad = proxyUrlProblem(base);
@@ -2965,6 +2824,7 @@
           if (res.status >= 500) return { ok: false, code: 'http-5xx', text: 'Worker ตอบ error ฝั่งเซิร์ฟเวอร์ (' + res.status + ') มักเกิดจากโค้ดที่วางไม่ครบหรือมีที่ผิด ให้วางโค้ดจาก worker.js ใหม่ทั้งไฟล์แล้ว Deploy' };
           return { ok: false, code: 'http-' + res.status, text: 'Worker ตอบกลับสถานะ ' + res.status + ' ซึ่งไม่ปกติ' };
         } catch (e) {
+          // เบราว์เซอร์ไม่บอกสาเหตุ จึงลองยิงแบบ no-cors: ถ้าได้ผล แปลว่าเซิร์ฟเวอร์ตอบ แต่ถูกบล็อกด้วย CORS
           const ctrl2 = new AbortController();
           const timer2 = setTimeout(function () { ctrl2.abort(); }, 6000);
           try {
@@ -2981,10 +2841,10 @@
       }
 
       function toYahooCandidates(symbol, market) {
-        const us = symbol.replace(/\./g, '-');
+        const us = symbol.replace(/\./g, '-');           // BRK.B -> BRK-B
         if (market === 'US') return [us];
         if (market === 'TH') return [symbol + '.BK'];
-        return [symbol + '.BK', us];
+        return [symbol + '.BK', us];                     // ไม่ทราบตลาด: ลองไทยก่อน
       }
 
       async function fetchLivePrice(symbol, market) {
@@ -3051,6 +2911,11 @@
         fetchPriceBtn.querySelector('span').textContent = on ? 'กำลังค้นหา...' : 'ค้นหา';
       }
 
+      // ======================================================================
+      // งบการเงิน (EPS / BVPS / DPS) จาก Finnhub ผ่าน Proxy + แคช 24 ชั่วโมง
+      // ลำดับความสำคัญของค่าในฟอร์ม: คลังของคุณ > Finnhub > คลังตั้งต้น
+      // (กดปุ่ม "อัปเดตงบจาก API" เพื่อบังคับใช้ค่าจาก Finnhub แทนค่าในคลังของคุณ)
+      // ======================================================================
       const STORAGE_KEY_FUND = 'stockval.fundCache.v1';
       const FUND_TTL_MS = 24 * 60 * 60 * 1000;
       const FUND_TIMEOUT_MS = 10000;
@@ -3063,7 +2928,7 @@
       function fundCandidates(symbol, market) {
         if (market === 'US') return [symbol];
         if (market === 'TH') return [symbol + '.BK'];
-        return [symbol + '.BK', symbol];
+        return [symbol + '.BK', symbol];     // ไม่ทราบตลาด: ลองไทยก่อน
       }
 
       async function fetchFundamentals(symbol, market, force) {
@@ -3104,6 +2969,7 @@
                 return { ok: true, cached: false, eps: f.eps, bvps: f.bvps, dps: f.dps, symbol: cands[i], fetchedAt: now, source: f.source || 'Finnhub', finnhubError: f.finnhubError || '' };
               }
             }
+            // เลือกสาเหตุที่ให้ข้อมูลมากที่สุด
             const order = ['yahoo-429', 'yahoo-cookie', 'yahoo-crumb', 'yahoo-auth', 'rate', 'auth', 'plan', 'yahoo-no-data', 'no-data'];
             const got = cands.map(function (c) { return errs[c]; }).filter(Boolean);
             reason = order.find(function (r) { return got.indexOf(r) >= 0; }) || got[0] || 'no-data';
@@ -3114,6 +2980,7 @@
           clearTimeout(timer);
         }
 
+        // ดึงใหม่ไม่ได้: ใช้แคชเก่าแทน (ดีกว่าไม่มี) แต่แจ้งว่าเก่า
         for (let i = 0; i < cands.length; i++) {
           const e = cache[cands[i]];
           if (e) return { ok: true, stale: true, reason: reason, eps: e.eps, bvps: e.bvps, dps: e.dps, symbol: cands[i], fetchedAt: e.fetchedAt, source: e.source || 'Finnhub' };
@@ -3152,6 +3019,9 @@
         return new Date(ms).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
       }
 
+      // ======================================================================
+      // ค้นหาหุ้น: คลัง -> ราคาสด -> งบการเงิน
+      // ======================================================================
       async function handleFetchSymbol(symbolRaw, opts) {
         const forceApi = !!(opts && opts.forceApi);
         const symbol = normSymbol(symbolRaw);
@@ -3171,6 +3041,7 @@
         if (data) {
           applyStockToForm(symbol, data);
         } else {
+          // ไม่พบในคลัง: ล้างตัวเลขของหุ้นตัวก่อนหน้า ไม่ให้ค่าค้างมาปน
           symbolInput.value = symbol;
           priceInput.value = '';
           epsInput.value = '';
@@ -3183,6 +3054,7 @@
 
         setSearching(true);
 
+        // ---- 1) ราคาสด ----
         const live = await fetchLivePrice(symbol, data ? data.market : '');
         if (token !== searchToken) return;
 
@@ -3203,6 +3075,7 @@
           }
         }
 
+        // ---- 2) งบการเงิน (EPS / BVPS / DPS) ----
         const market = data && data.market ? data.market : (live.ok ? live.market : '');
         const fund = await fetchFundamentals(symbol, market, forceApi);
         if (token !== searchToken) return;
@@ -3230,7 +3103,7 @@
             setFundMeta(m, fund.finnhubError === 'auth' ? 'warn' : 'ok');
           }
         } else if (fund.ok && keepUser) {
-          setFundMeta('ใช้ค่า EPS / BVPS / DPS จากคลังของคุณ (มีข้อมูลออนไลน์ให้ด้วย ถ้าต้องการใช้ค่าจาก API กดปุ่ม 🔄 อัปเดตงบ API)', '');
+          setFundMeta('ใช้ค่า EPS / BVPS / DPS จากคลังของคุณ (มีข้อมูลออนไลน์ให้ด้วย ถ้าต้องการใช้ค่าจาก API กดปุ่ม 🔄 อัปเดตงบจาก API)', '');
         } else if (data) {
           const src = data.source === 'user' ? 'คลังของคุณ' : 'คลังตั้งต้น';
           setFundMeta('ใช้ EPS / BVPS / DPS จาก' + src + (data.est ? ' (ค่าประมาณ ควรตรวจกับงบล่าสุด)' : '') + ' — ' + fundReasonText(fund.reason), 'warn');
@@ -3238,6 +3111,7 @@
           setFundMeta('ดึง EPS / BVPS / DPS อัตโนมัติไม่ได้ — ' + fundReasonText(fund.reason), 'warn');
         }
 
+        // ---- 3) สรุปผล ----
         const foundAny = !!data || live.ok || (fund.ok && fundApplied);
         if (!foundAny) {
           const similar = findSimilar(symbol, 5);
@@ -3267,9 +3141,10 @@
         }
       }
 
+      // ---- ตั้งค่า / ทดสอบ Proxy ----
       const proxyUrlInput = document.getElementById('proxyUrlInput');
       proxyUrlInput.value = getProxyUrl();
-      document.getElementById('priceSettings').open = false;
+      document.getElementById('priceSettings').open = !getProxyUrl(); // ยังไม่ตั้งค่า = เปิดให้เห็นทันที
 
       document.getElementById('saveProxyBtn').addEventListener('click', function () {
         const v = normalizeProxyUrl(proxyUrlInput.value);
@@ -3318,6 +3193,7 @@
         handleFetchSymbol(symbolInput.value, { forceApi: true });
       });
 
+      // ---- สถานะคลัง / datalist ----
       function setDbNote(text, warn) {
         const el = document.getElementById('dbNote');
         el.textContent = text || '';
@@ -3399,6 +3275,7 @@
         showToast("ส่งออกสำเร็จ", 'สำรองข้อมูล ' + count + ' ตัวเป็นไฟล์ stock-database.json');
       }
 
+      // CSV: symbol,name,market,price,eps,bvps,dps,growth,discount
       function parseCsv(text) {
         const rows = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(function (l) { return l.trim() !== ''; });
         if (rows.length < 2) return {};
@@ -3457,6 +3334,7 @@
         e.target.value = '';
       });
 
+      // ปุ่มค้นหา + กด Enter ในช่อง Symbol (เดิมปุ่มนี้ไม่มี event ผูกไว้เลย)
       fetchPriceBtn.addEventListener('click', function () {
         handleFetchSymbol(symbolInput.value, {});
       });
@@ -3466,11 +3344,13 @@
           handleFetchSymbol(symbolInput.value);
         }
       });
+      // เลือกจากรายการแนะนำ (datalist) แล้วโหลดทันที
       symbolInput.addEventListener('change', function () {
         const sym = normSymbol(symbolInput.value);
         if (sym && sym !== lastSearchedSymbol && getStock(sym)) handleFetchSymbol(sym, {});
       });
 
+      // Quick Tickers Click Listener
       document.querySelectorAll('.ticker-chip').forEach(function (chip) {
         chip.addEventListener('click', function () {
           const sym = chip.getAttribute('data-symbol');
@@ -3480,6 +3360,18 @@
 
       loadUserDb();
       refreshDbUi();
+      (function watchBreakpoint() {
+        let lastNarrow = window.innerWidth <= 600;
+        let timer = null;
+        window.addEventListener('resize', function () {
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            syncSvgFonts();
+            const nowNarrow = window.innerWidth <= 600;
+            if (nowNarrow !== lastNarrow) { lastNarrow = nowNarrow; updateUI(); }
+          }, 200);
+        });
+      })();
       updateUI();
       renderWatchlist();
     })();
